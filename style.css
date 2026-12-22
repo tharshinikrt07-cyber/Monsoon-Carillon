@@ -301,6 +301,48 @@
   height: 22px;
 }
 
+.touch-control-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  grid-template-rows: repeat(2, 34px);
+  gap: 4px;
+  width: max-content;
+  margin: 12px auto 2px;
+}
+
+.direction-button {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(195, 220, 193, .42);
+  border-radius: 6px;
+  color: #e8d59f;
+  background: linear-gradient(145deg, rgba(77, 117, 86, .86), rgba(38, 68, 61, .94));
+  box-shadow: inset 0 1px rgba(235, 239, 209, .12), 0 2px 5px rgba(5, 15, 20, .32);
+  cursor: pointer;
+  font: 18px/1 "Segoe UI Symbol", sans-serif;
+  touch-action: manipulation;
+  transition: filter .12s ease, transform .12s ease, background .12s ease;
+}
+
+.direction-button:hover {
+  filter: brightness(1.18);
+  background: linear-gradient(145deg, rgba(106, 145, 100, .95), rgba(47, 82, 69, .98));
+}
+
+.direction-button:active {
+  transform: translateY(1px);
+}
+
+.direction-button:focus-visible {
+  outline: 2px solid #f0d48e;
+  outline-offset: 2px;
+}
+
+.direction-up { grid-column: 2; grid-row: 1; }
+.direction-left { grid-column: 1; grid-row: 2; }
+.direction-down { grid-column: 2; grid-row: 2; }
+.direction-right { grid-column: 3; grid-row: 2; }
+
 .move-queue-label {
   color: #91a99f;
   font-size: 8px;

@@ -10,8 +10,19 @@
   const context = canvas.getContext("2d");
   const pendingMovesElement = document.getElementById("pending-moves");
   const emptyQueueLabel = document.getElementById("move-queue-empty");
+  const directionButtons = document.querySelectorAll(".direction-button");
   const SLIDE_DURATION = 220;
   const MAX_QUEUED_MOVES = 8;
+  const directions = {
+    ArrowLeft: { column: -1, row: 0, arrow: "←", direction: "Left" },
+    a: { column: -1, row: 0, arrow: "←", direction: "Left" },
+    ArrowRight: { column: 1, row: 0, arrow: "→", direction: "Right" },
+    d: { column: 1, row: 0, arrow: "→", direction: "Right" },
+    ArrowUp: { column: 0, row: -1, arrow: "↑", direction: "Up" },
+    w: { column: 0, row: -1, arrow: "↑", direction: "Up" },
+    ArrowDown: { column: 0, row: 1, arrow: "↓", direction: "Down" },
+    s: { column: 0, row: 1, arrow: "↓", direction: "Down" }
+  };
   let startedAt = null;
   let intervalId = null;
   const startingBox = { column: 2, row: 3 };
@@ -285,22 +296,21 @@
 
   function handleMovement(event) {
     if (intervalId === null) return;
-    const directions = {
-      ArrowLeft: { column: -1, row: 0, arrow: "←", direction: "Left" },
-      a: { column: -1, row: 0, arrow: "←", direction: "Left" },
-      ArrowRight: { column: 1, row: 0, arrow: "→", direction: "Right" },
-      d: { column: 1, row: 0, arrow: "→", direction: "Right" },
-      ArrowUp: { column: 0, row: -1, arrow: "↑", direction: "Up" },
-      w: { column: 0, row: -1, arrow: "↑", direction: "Up" },
-      ArrowDown: { column: 0, row: 1, arrow: "↓", direction: "Down" },
-      s: { column: 0, row: 1, arrow: "↓", direction: "Down" }
-    };
-    const direction = directions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    const direction = directions[key];
     if (!direction) return;
     event.preventDefault();
     if (event.repeat) return;
     slideBox(direction.column, direction.row, direction.arrow, direction.direction);
   }
+
+  directionButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      if (intervalId === null) return;
+      const direction = directions[button.dataset.direction];
+      slideBox(direction.column, direction.row, direction.arrow, direction.direction);
+    });
+  });
 
   renderPendingMoves();
   boxDelay.textContent = `${SLIDE_DURATION} ms`;
