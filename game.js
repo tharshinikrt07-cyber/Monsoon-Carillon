@@ -5,13 +5,59 @@
   const playButton = document.getElementById("play-button");
   const restartButton = document.getElementById("restart-button");
   const timer = document.getElementById("game-timer");
-  const boxDelay = document.getElementById("box-delay");
+  const amberDelay = document.getElementById("amber-delay");
+  const tealDelay = document.getElementById("teal-delay");
   const canvas = document.getElementById("game-canvas");
   const context = canvas.getContext("2d");
+  const statusMessage = document.getElementById("status-message");
   const pendingMovesElement = document.getElementById("pending-moves");
   const emptyQueueLabel = document.getElementById("move-queue-empty");
   const directionButtons = document.querySelectorAll(".direction-button");
-  const SLIDE_DURATION = 220;
+  const COLUMNS = 7;
+  const ROWS = 5;
+  const TILE_SIZE = 48;
+  const TILE_GAP = 4;
+  const GRID_WIDTH = COLUMNS * TILE_SIZE + (COLUMNS - 1) * TILE_GAP;
+  const GRID_X = (canvas.width - GRID_WIDTH) / 2;
+  const GRID_Y = 154;
+  const WALLS = new Set([
+    "3,0", "3,1", "3,2", "3,3", "3,4",
+    "1,2", "5,2"
+  ]);
+  const BOX_TYPES = [
+    {
+      id: "amber",
+      name: "Amber",
+      delay: 220,
+      start: { column: 1, row: 4 },
+      goal: { column: 1, row: 0 },
+      crateStart: "#bd8b55",
+      crateEnd: "#765039",
+      crateEdge: "#e0bd7d",
+      crateDetail: "rgba(68, 46, 34, .78)",
+      crateHighlight: "rgba(239, 211, 158, .75)",
+      goalGlow: "rgba(245, 220, 151, .35)",
+      goalEdge: "rgba(242, 213, 143, .78)",
+      goalFill: "#f0d48e",
+      goalHighlight: "#fff0bc"
+    },
+    {
+      id: "teal",
+      name: "Teal",
+      delay: 440,
+      start: { column: 5, row: 4 },
+      goal: { column: 5, row: 0 },
+      crateStart: "#6f9e91",
+      crateEnd: "#375e5a",
+      crateEdge: "#b6e0c8",
+      crateDetail: "rgba(24, 54, 51, .82)",
+      crateHighlight: "rgba(204, 239, 214, .76)",
+      goalGlow: "rgba(151, 226, 199, .3)",
+      goalEdge: "rgba(182, 224, 200, .82)",
+      goalFill: "#9fd2ba",
+      goalHighlight: "#e0f4dc"
+    }
+  ];
   const MAX_QUEUED_MOVES = 8;
   const directions = {
     ArrowLeft: { column: -1, row: 0, arrow: "←", direction: "Left" },
@@ -25,11 +71,15 @@
   };
   let startedAt = null;
   let intervalId = null;
-  const startingBox = { column: 2, row: 3 };
-  let box = { ...startingBox };
+  let boxes = createBoxes();
+  let selectedBoxIndex = 0;
   let slide = null;
   let slideFrame = null;
   let queuedMoves = [];
+
+  function createBoxes() {
+    return BOX_TYPES.map(type => ({ ...type, column: type.start.column, row: type.start.row }));
+  }
 
   function roundedRectPath(x, y, width, height, radius) {
     context.beginPath();
@@ -41,18 +91,17 @@
     context.closePath();
   }
 
-  function drawPuzzleBoard(boxPosition) {
-    const columns = 7;
-    const rows = 5;
-    const tile = 48;
-    const gap = 4;
-    const gridWidth = columns * tile + (columns - 1) * gap;
-    const gridHeight = rows * tile + (rows - 1) * gap;
-    const x = (canvas.width - gridWidth) / 2;
-    const y = 154;
+  function isWall(column, row) {
+    return WALLS.has(`${column},${row}`);
+  }
+
+  function drawPuzzleBoard(boxPositions) {
+    const gridHeight = ROWS * TILE_SIZE + (ROWS - 1) * TILE_GAP;
+    const x = GRID_X;
+    const y = GRID_Y;
     const panelX = x - 14;
     const panelY = y - 25;
-    const panelWidth = gridWidth + 28;
+    const panelWidth = GRID_WIDTH + 28;
     const panelHeight = gridHeight + 39;
 
     context.save();
@@ -73,11 +122,15 @@
     context.letterSpacing = "2px";
     context.fillText("T E R R A C E   G R I D", canvas.width / 2, panelY + 12);
 
-    for (let row = 0; row < rows; row += 1) {
-      for (let column = 0; column < columns; column += 1) {
-        const cellX = x + column * (tile + gap);
-        const cellY = y + row * (tile + gap);
-        roundedRectPath(cellX, cellY, tile, tile, 5);
+    for (let row = 0; row < ROWS; row += 1) {
+      for (let column = 0; column < COLUMNS; column += 1) {
+        const cellX = x + column * (TILE_SIZE + TILE_GAP);
+        const cellY = y + row * (TILE_SIZE + TILE_GAP);
+        if (isWall(column, row)) {
+          drawWall(cellX, cellY);
+          continue;
+        }
+        roundedRectPath(cellX, cellY, TILE_SIZE, TILE_SIZE, 5);
         context.fillStyle = (row + column) % 2 === 0
           ? "rgba(106, 142, 99, .66)"
           : "rgba(77, 117, 86, .72)";
@@ -93,54 +146,116 @@
       }
     }
 
-    drawGoal(x + 5 * (tile + gap), y + 1 * (tile + gap), tile);
-    drawCrate(
-      x + boxPosition.column * (tile + gap),
-      y + boxPosition.row * (tile + gap),
-      tile
-    );
+    BOX_TYPES.forEach(type => {
+      drawGoal(
+        x + type.goal.column * (TILE_SIZE + TILE_GAP),
+        y + type.goal.row * (TILE_SIZE + TILE_GAP),
+        TILE_SIZE,
+        type
+      );
+    });
+    boxPositions.forEach((position, index) => {
+      drawCrate(
+        x + position.column * (TILE_SIZE + TILE_GAP),
+        y + position.row * (TILE_SIZE + TILE_GAP),
+        TILE_SIZE,
+        BOX_TYPES[index],
+        index === selectedBoxIndex
+      );
+    });
     context.restore();
   }
 
-  function renderBoard(boxPosition) {
+  function drawWall(x, y) {
+    roundedRectPath(x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4, 5);
+    context.fillStyle = "#52625a";
+    context.fill();
+    context.strokeStyle = "rgba(218, 210, 174, .74)";
+    context.lineWidth = 1.5;
+    context.stroke();
+
+    context.strokeStyle = "rgba(35, 54, 48, .68)";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(x + 5, y + 19);
+    context.lineTo(x + TILE_SIZE - 5, y + 19);
+    context.moveTo(x + 15, y + 4);
+    context.lineTo(x + 15, y + 19);
+    context.moveTo(x + 34, y + 20);
+    context.lineTo(x + 34, y + TILE_SIZE - 5);
+    context.moveTo(x + 5, y + 34);
+    context.lineTo(x + 34, y + 34);
+    context.stroke();
+
+    context.fillStyle = "rgba(164, 194, 131, .72)";
+    context.beginPath();
+    context.ellipse(x + 13, y + 5, 7, 2, -.2, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  function getBoxPositions() {
+    const positions = boxes.map(item => ({ column: item.column, row: item.row }));
+    if (!slide) return positions;
+
+    const progress = Math.min((performance.now() - slide.start) / slide.duration, 1);
+    const eased = progress * progress * (3 - 2 * progress);
+    positions[slide.boxIndex] = {
+      column: slide.from.column + (slide.to.column - slide.from.column) * eased,
+      row: slide.from.row + (slide.to.row - slide.from.row) * eased
+    };
+    return positions;
+  }
+
+  function renderBoard(boxPositions = getBoxPositions()) {
     context.clearRect(0, 0, canvas.width, canvas.height);
-    drawPuzzleBoard(boxPosition);
+    drawPuzzleBoard(boxPositions);
   }
 
   function renderPendingMoves() {
     pendingMovesElement.replaceChildren(...queuedMoves.map(move => {
       const arrow = document.createElement("li");
-      arrow.className = "pending-move";
+      arrow.className = `pending-move ${boxes[move.boxIndex].id}`;
       arrow.textContent = move.arrow;
-      arrow.setAttribute("aria-label", `${move.direction} move`);
+      arrow.setAttribute("aria-label", `${boxes[move.boxIndex].name} box: ${move.direction} move`);
       return arrow;
     }));
     emptyQueueLabel.hidden = queuedMoves.length > 0;
   }
 
-  function startSlide(target) {
-    slide = { from: { ...box }, to: target, start: performance.now() };
+  function startSlide(boxIndex, target) {
+    const movingBox = boxes[boxIndex];
+    slide = {
+      boxIndex,
+      from: { column: movingBox.column, row: movingBox.row },
+      to: target,
+      start: performance.now(),
+      duration: movingBox.delay
+    };
     const activeSlide = slide;
     function animate(timestamp) {
       if (slide !== activeSlide) return;
-      const progress = Math.min((timestamp - activeSlide.start) / SLIDE_DURATION, 1);
+      const progress = Math.min((timestamp - activeSlide.start) / activeSlide.duration, 1);
       const eased = progress * progress * (3 - 2 * progress);
-      const position = {
+      const positions = getBoxPositions();
+      positions[activeSlide.boxIndex] = {
         column: activeSlide.from.column + (activeSlide.to.column - activeSlide.from.column) * eased,
         row: activeSlide.from.row + (activeSlide.to.row - activeSlide.from.row) * eased
       };
-      renderBoard(position);
+      renderBoard(positions);
 
       if (progress < 1) {
         slideFrame = window.requestAnimationFrame(animate);
       } else {
-        box = activeSlide.to;
+        movingBox.column = activeSlide.to.column;
+        movingBox.row = activeSlide.to.row;
         slide = null;
         slideFrame = null;
+        renderBoard();
+        updatePuzzleStatus();
         if (queuedMoves.length > 0) {
           const nextMove = queuedMoves.shift();
           renderPendingMoves();
-          startSlide(nextMove.target);
+          startSlide(nextMove.boxIndex, nextMove.target);
         }
       }
     }
@@ -148,37 +263,55 @@
   }
 
   function slideBox(columnDelta, rowDelta, arrow, direction) {
-    const lastQueuedMove = queuedMoves[queuedMoves.length - 1];
+    const boxIndex = selectedBoxIndex;
+    const selectedBox = boxes[boxIndex];
+    const lastQueuedMove = queuedMoves.slice().reverse().find(move => move.boxIndex === boxIndex);
     const position = lastQueuedMove
       ? lastQueuedMove.target
-      : slide
+      : slide && slide.boxIndex === boxIndex
         ? slide.to
-        : box;
+        : selectedBox;
     const target = {
       column: position.column + columnDelta,
       row: position.row + rowDelta
     };
-    if (target.column < 0 || target.column >= 7 || target.row < 0 || target.row >= 5) return;
+    if (target.column < 0 || target.column >= COLUMNS || target.row < 0 || target.row >= ROWS) return;
+    if (isWall(target.column, target.row)) {
+      statusMessage.textContent = `${selectedBox.name} box is blocked by a stone wall.`;
+      return;
+    }
 
     if (slide) {
       if (queuedMoves.length >= MAX_QUEUED_MOVES) return;
-      queuedMoves.push({ target, arrow, direction });
+      queuedMoves.push({ boxIndex, target, arrow, direction });
       renderPendingMoves();
     } else {
-      startSlide(target);
+      startSlide(boxIndex, target);
     }
   }
 
-  function drawGoal(x, y, tile) {
+  function updatePuzzleStatus() {
+    const completedBoxes = boxes.filter(box => box.column === box.goal.column && box.row === box.goal.row);
+    if (completedBoxes.length === boxes.length) {
+      statusMessage.textContent = "Both boxes reached their matching bells. Level 1 solved!";
+    } else if (completedBoxes.length > 0) {
+      const remainingBox = boxes.find(box => box.column !== box.goal.column || box.row !== box.goal.row);
+      statusMessage.textContent = `${completedBoxes[0].name} box is home. Guide the ${remainingBox.name.toLowerCase()} box to its bell.`;
+    } else {
+      statusMessage.textContent = "Guide each box around the stone wall to its matching bell.";
+    }
+  }
+
+  function drawGoal(x, y, tile, type) {
     const centerX = x + tile / 2;
     const centerY = y + tile / 2 - 3;
     const glow = context.createRadialGradient(centerX, centerY, 2, centerX, centerY, 24);
-    glow.addColorStop(0, "rgba(245, 220, 151, .35)");
+    glow.addColorStop(0, type.goalGlow);
     glow.addColorStop(1, "rgba(245, 220, 151, 0)");
     context.fillStyle = glow;
     context.fillRect(x, y, tile, tile);
 
-    context.strokeStyle = "rgba(242, 213, 143, .78)";
+    context.strokeStyle = type.goalEdge;
     context.lineWidth = 1.5;
     context.beginPath();
     context.arc(centerX, centerY, 16, 0, Math.PI * 2);
@@ -187,8 +320,8 @@
     context.arc(centerX, centerY, 11, 0, Math.PI * 2);
     context.stroke();
 
-    context.fillStyle = "#f0d48e";
-    context.strokeStyle = "#fff0bc";
+    context.fillStyle = type.goalFill;
+    context.strokeStyle = type.goalHighlight;
     context.lineWidth = 1.5;
     context.beginPath();
     context.moveTo(centerX - 7, centerY + 3);
@@ -200,41 +333,53 @@
     context.fill();
     context.stroke();
     context.fillRect(centerX - 8, centerY + 4, 16, 2);
-    context.fillStyle = "#fff0bc";
+    context.fillStyle = type.goalHighlight;
     context.beginPath();
     context.arc(centerX, centerY - 13, 1.5, 0, Math.PI * 2);
     context.fill();
 
-    context.fillStyle = "#f4e4b7";
+    context.fillStyle = type.goalHighlight;
     context.font = "7px Consolas, monospace";
     context.textAlign = "center";
     context.textBaseline = "alphabetic";
-    context.fillText("GOAL", centerX, y + tile - 4);
+    context.fillText(type.name.toUpperCase(), centerX, y + tile - 4);
   }
 
-  function drawCrate(x, y, tile) {
+  function drawCrate(x, y, tile, type, selected) {
     const size = 33;
     const crateX = x + (tile - size) / 2;
     const crateY = y + (tile - size) / 2;
     const centerX = crateX + size / 2;
     const centerY = crateY + size / 2;
 
+    if (selected) {
+      context.shadowColor = type.crateEdge;
+      context.shadowBlur = 12;
+    }
     context.fillStyle = "rgba(13, 29, 28, .5)";
     context.beginPath();
     context.ellipse(centerX + 2, crateY + size + 3, 17, 5, 0, 0, Math.PI * 2);
     context.fill();
 
     const wood = context.createLinearGradient(crateX, crateY, crateX + size, crateY + size);
-    wood.addColorStop(0, "#bd8b55");
-    wood.addColorStop(1, "#765039");
+    wood.addColorStop(0, type.crateStart);
+    wood.addColorStop(1, type.crateEnd);
     roundedRectPath(crateX, crateY, size, size, 4);
     context.fillStyle = wood;
     context.fill();
-    context.strokeStyle = "#e0bd7d";
+    context.strokeStyle = type.crateEdge;
     context.lineWidth = 1.5;
     context.stroke();
+    context.shadowBlur = 0;
 
-    context.strokeStyle = "rgba(68, 46, 34, .78)";
+    if (selected) {
+      roundedRectPath(crateX - 3, crateY - 3, size + 6, size + 6, 6);
+      context.strokeStyle = "#fff0bc";
+      context.lineWidth = 1.5;
+      context.stroke();
+    }
+
+    context.strokeStyle = type.crateDetail;
     context.lineWidth = 2;
     context.beginPath();
     context.moveTo(crateX + 5, crateY + 5);
@@ -243,10 +388,10 @@
     context.lineTo(crateX + 5, crateY + size - 5);
     context.stroke();
 
-    context.strokeStyle = "rgba(239, 211, 158, .75)";
+    context.strokeStyle = type.crateHighlight;
     context.lineWidth = 1;
     context.strokeRect(crateX + 5, crateY + 5, size - 10, size - 10);
-    context.fillStyle = "#f0d49a";
+    context.fillStyle = type.crateHighlight;
     [[6, 6], [size - 6, 6], [6, size - 6], [size - 6, size - 6]].forEach(([dx, dy]) => {
       context.beginPath();
       context.arc(crateX + dx, crateY + dy, 1.2, 0, Math.PI * 2);
@@ -272,6 +417,7 @@
   function beginGame() {
     if (intervalId !== null) return;
     startScreen.hidden = true;
+    statusMessage.textContent = "Select a box, then guide it around the wall to its matching bell.";
     startedAt = Date.now();
     intervalId = window.setInterval(() => {
       renderTimer(Math.floor((Date.now() - startedAt) / 1000));
@@ -287,11 +433,30 @@
     slide = null;
     queuedMoves = [];
     renderPendingMoves();
-    box = { ...startingBox };
-    renderBoard(box);
+    boxes = createBoxes();
+    selectedBoxIndex = 0;
+    renderBoard();
     renderTimer(0);
+    statusMessage.textContent = "Select a box, then guide it around the wall to its matching bell.";
     startScreen.hidden = false;
     playButton.focus();
+  }
+
+  function selectBoxAtPointer(event) {
+    if (intervalId === null) return;
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
+    const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
+    const positions = getBoxPositions();
+    const boxIndex = positions.findIndex(position => {
+      const centerX = GRID_X + position.column * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+      const centerY = GRID_Y + position.row * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+      return Math.hypot(centerX - x, centerY - y) < TILE_SIZE / 2;
+    });
+    if (boxIndex < 0) return;
+    selectedBoxIndex = boxIndex;
+    renderBoard(positions);
+    statusMessage.textContent = `${boxes[boxIndex].name} box selected. It moves in ${boxes[boxIndex].delay} ms per cell.`;
   }
 
   function handleMovement(event) {
@@ -313,9 +478,11 @@
   });
 
   renderPendingMoves();
-  boxDelay.textContent = `${SLIDE_DURATION} ms`;
-  renderBoard(box);
+  amberDelay.textContent = `${BOX_TYPES[0].delay} ms`;
+  tealDelay.textContent = `${BOX_TYPES[1].delay} ms`;
+  renderBoard();
   playButton.addEventListener("click", beginGame);
   restartButton.addEventListener("click", returnToStart);
+  canvas.addEventListener("click", selectBoxAtPointer);
   window.addEventListener("keydown", handleMovement);
 })();

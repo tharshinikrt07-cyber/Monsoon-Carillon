@@ -210,13 +210,14 @@
               <rect y="490" width="960" height="50" fill="#172c2d" opacity=".23"/>
               <path d="M0 521q156-16 291 4t300-4q188-17 369 8v11H0z" fill="#183238" opacity=".72"/>
             </svg>
-            <canvas id="game-canvas" width="960" height="540" aria-label="Terrace puzzle grid with a wooden box and bell goal">
+            <canvas id="game-canvas" width="960" height="540" aria-label="Terrace puzzle grid with two delayed boxes, stone walls, and matching bell goals">
               Your browser does not support HTML Canvas.
             </canvas>
             <div class="canvas-caption" role="group" aria-label="Canvas legend and location">
               <span><i class="legend-dot sigil-dot"></i> Rain sigil</span>
               <span><i class="legend-dot spirit-dot"></i> Storm spirit</span>
-              <span><i class="legend-dot box-dot"></i> Wood box <span class="legend-delay" id="box-delay">220 ms</span></span>
+              <span><i class="legend-dot amber-box-dot"></i> Amber box <span class="legend-delay" id="amber-delay">220 ms</span></span>
+              <span><i class="legend-dot teal-box-dot"></i> Teal box <span class="legend-delay" id="teal-delay">440 ms</span></span>
               <span class="caption-location" id="location-label">THE SUNKEN GARDEN</span>
             </div>
             <section class="start-screen" id="start-screen" aria-labelledby="start-title">
@@ -224,7 +225,7 @@
                 <span class="start-emblem" aria-hidden="true">✦</span>
                 <p class="start-kicker">A MONSOON FANTASY</p>
                 <h2 id="start-title">Monsoon<br>Carillon</h2>
-                <p class="start-copy">Wander through rain-washed terraces, gather three rain sigils, and awaken the ancient bells.</p>
+                <p class="start-copy">Guide two timed boxes through the stone walls to their matching bell goals.</p>
                 <p class="start-controls"><kbd>W A S D</kbd> or <kbd>↑ ↓ ← →</kbd> to move <span>·</span> <kbd>SPACE</kbd> for a rain pulse</p>
                 <button class="play-button" id="play-button" type="button">Play <span aria-hidden="true">→</span></button>
                 <p class="start-footnote">Two forgotten places await</p>
@@ -239,7 +240,7 @@
           </div>
 
           <div class="game-footer">
-            <p id="status-message" role="status" aria-live="polite">Find the three rain sigils and awaken the carillon.</p>
+            <p id="status-message" role="status" aria-live="polite">Select a box, then guide it around the wall to its matching bell.</p>
             <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
               <span aria-hidden="true">↻</span> Restart
             </button>
@@ -311,9 +312,9 @@
           <section class="level-tutorial" aria-labelledby="tutorial-title">
             <h3 id="tutorial-title">LEVEL 1 TUTORIAL</h3>
             <ol>
-              <li>Move the wooden box with WASD, arrow keys, or the on-screen pad.</li>
-              <li>Queue directions mid-slide; follow the arrows under the canvas.</li>
-              <li>Guide the box to the glowing bell marked GOAL.</li>
+              <li>Click or tap a box to select it; each color moves at its own pace.</li>
+              <li>Route each box around its stone wall using the controls or queued arrows.</li>
+              <li>Reach the matching bell on the same side of the divider.</li>
             </ol>
           </section>
 
