@@ -30,6 +30,180 @@
           </div>
 
           <div class="canvas-frame">
+            <svg class="terrace-scene" viewBox="0 0 960 540" role="img" aria-label="Rain-swept hillside rice terraces, flowing channels, wooden sluices, and ancient bell shrines">
+              <defs>
+                <linearGradient id="monsoon-sky" x2="0" y2="1">
+                  <stop stop-color="#203b50"/>
+                  <stop offset=".58" stop-color="#526a70"/>
+                  <stop offset="1" stop-color="#9a9d82"/>
+                </linearGradient>
+                <linearGradient id="distant-hill" x2="0" y2="1">
+                  <stop stop-color="#536c65"/>
+                  <stop offset="1" stop-color="#263f43"/>
+                </linearGradient>
+                <linearGradient id="paddy-green" x2="0" y2="1">
+                  <stop stop-color="#7eaa62"/>
+                  <stop offset=".5" stop-color="#477c50"/>
+                  <stop offset="1" stop-color="#294d42"/>
+                </linearGradient>
+                <linearGradient id="water" x2="0" y2="1">
+                  <stop stop-color="#9fd0be" stop-opacity=".85"/>
+                  <stop offset=".4" stop-color="#5a9e9a" stop-opacity=".88"/>
+                  <stop offset="1" stop-color="#315e62"/>
+                </linearGradient>
+                <linearGradient id="timber" x2="0" y2="1">
+                  <stop stop-color="#b48150"/>
+                  <stop offset="1" stop-color="#563f32"/>
+                </linearGradient>
+                <linearGradient id="old-stone" x2="0" y2="1">
+                  <stop stop-color="#b4a887"/>
+                  <stop offset="1" stop-color="#58635b"/>
+                </linearGradient>
+                <radialGradient id="bell-light">
+                  <stop stop-color="#f4da91" stop-opacity=".48"/>
+                  <stop offset="1" stop-color="#f4da91" stop-opacity="0"/>
+                </radialGradient>
+                <pattern id="field-ripples" width="48" height="22" patternUnits="userSpaceOnUse">
+                  <path d="M2 7q8-4 16 0m8 8q9-4 18 0" fill="none" stroke="#d4e4b0" stroke-opacity=".23" stroke-width="1.5"/>
+                </pattern>
+                <pattern id="stone-blocks" width="30" height="18" patternUnits="userSpaceOnUse">
+                  <path d="M0 17.5h30M15 0v9M4 9v8" fill="none" stroke="#34464a" stroke-opacity=".32" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <path fill="url(#monsoon-sky)" d="M0 0h960v338H0z"/>
+              <circle cx="488" cy="170" r="95" fill="url(#bell-light)"/>
+
+              <g fill="#c6d1c5" opacity=".17">
+                <path d="M-25 98q60-30 128 0 44-27 90 1 43-15 80 7-44 13-91 4-69 27-139 3-37 12-68-2z"/>
+                <path d="M570 72q63-29 122 1 43-20 87 2 50-8 91 15-65 10-113-2-75 22-140 1-27 8-47-17z"/>
+                <path d="M268 130q39-17 74 1 28-14 58 2-38 8-70 2-30 12-62-5z"/>
+              </g>
+              <g class="mist" fill="#c3d0c0" opacity=".16">
+                <path d="M-20 222q120-48 257-2t244-7q142-51 260 7t245-5v42H-20z"/>
+                <path d="M-20 263q133-34 247 0t237-5q151-37 270 3t246-3v25H-20z" opacity=".6"/>
+              </g>
+
+              <path fill="#354f4d" d="M0 294 101 207l53 40 104-112 90 102 101-121 93 98 99-117 98 107 93-76 128 104v124H0z"/>
+              <path fill="url(#distant-hill)" d="M0 310 94 231l56 32 102-92 85 91 108-111 89 100 91-107 96 103 93-75 146 117v91H0z"/>
+              <path fill="#78926e" fill-opacity=".26" d="m97 232 53 31 102-92 27 30-88 84-56-32-82 69H0v-12zM426 151l108 100 91-107 32 35-86 106-89-101-76 78-31-32zM706 248l93-75 52 42-91 73z"/>
+
+              <g opacity=".92">
+                <path d="M0 291q125-24 252-2v62H0z" fill="#496d4c"/>
+                <path d="M0 291q125-24 252-2v15q-127-20-252 4z" fill="url(#water)"/>
+                <path d="M0 304q125-24 252-4" fill="none" stroke="#c3dfc5" stroke-opacity=".58" stroke-width="2"/>
+
+                <path d="M252 267q143-28 286-3v81q-143-21-286 6z" fill="url(#paddy-green)"/>
+                <path d="M252 267q143-28 286-3v15q-143-21-286 6z" fill="url(#water)"/>
+                <path d="M252 280q143-27 286-5" fill="none" stroke="#c3dfc5" stroke-opacity=".58" stroke-width="2"/>
+                <path d="M252 285q143-28 286-3v63q-143-21-286 6z" fill="url(#field-ripples)" opacity=".68"/>
+
+                <path d="M538 295q137-23 258 1v81q-125-30-258-12z" fill="#527b4c"/>
+                <path d="M538 295q137-23 258 1v16q-125-29-258-2z" fill="url(#water)"/>
+                <path d="M538 309q137-24 258 2" fill="none" stroke="#d0e2bd" stroke-opacity=".65" stroke-width="2"/>
+                <path d="M538 315q137-23 258 1v61q-125-30-258-12z" fill="url(#field-ripples)" opacity=".6"/>
+
+                <path d="M796 296q87-3 164 21v95q-85-41-164-36z" fill="#527c50"/>
+                <path d="M796 296q87-3 164 21v16q-85-39-164-21z" fill="url(#water)"/>
+                <path d="M796 310q87-4 164 23" fill="none" stroke="#d0e2bd" stroke-opacity=".62" stroke-width="2"/>
+
+                <path d="M0 352q128-27 252-7v74q-129-10-252 26z" fill="#5a814d"/>
+                <path d="M0 352q128-27 252-7v15q-129-10-252 27z" fill="url(#water)"/>
+                <path d="M0 365q128-27 252-7" fill="none" stroke="#c9ddae" stroke-opacity=".65" stroke-width="2"/>
+                <path d="M0 372q128-27 252-7v47q-129-10-252 26z" fill="url(#field-ripples)" opacity=".55"/>
+
+                <path d="M252 354q137-21 286-6v74q-148-6-286-3z" fill="#426d49"/>
+                <path d="M252 354q137-21 286-6v16q-148-6-286 6z" fill="url(#water)"/>
+                <path d="M252 367q137-21 286-3" fill="none" stroke="#d0e2bd" stroke-opacity=".65" stroke-width="2"/>
+
+                <path d="M538 365q132-25 258 12v79q-129-34-258-28z" fill="#58834d"/>
+                <path d="M538 365q132-25 258 12v16q-129-34-258-12z" fill="url(#water)"/>
+                <path d="M538 379q132-25 258 14" fill="none" stroke="#d0e2bd" stroke-opacity=".65" stroke-width="2"/>
+                <path d="M538 394q132-25 258 12v50q-129-34-258-28z" fill="url(#field-ripples)" opacity=".56"/>
+
+                <path d="M796 377q81 1 164 37v100q-83-45-164-50z" fill="#456f48"/>
+                <path d="M796 377q81 1 164 37v17q-83-44-164-33z" fill="url(#water)"/>
+                <path d="M796 391q81 2 164 39" fill="none" stroke="#d0e2bd" stroke-opacity=".6" stroke-width="2"/>
+
+                <path d="M0 445q136-49 252-26v121H0z" fill="#355c43"/>
+                <path d="M0 445q136-49 252-26v18q-116-24-252 27z" fill="url(#water)"/>
+                <path d="M0 459q136-49 252-26" fill="none" stroke="#d3e2be" stroke-opacity=".55" stroke-width="2"/>
+                <path d="M0 466q136-49 252-26v100H0z" fill="url(#field-ripples)" opacity=".52"/>
+
+                <path d="M252 419q140-8 286 10v101q-140-18-286 10z" fill="#416b43"/>
+                <path d="M252 419q140-8 286 10v17q-140-18-286 8z" fill="url(#water)"/>
+                <path d="M252 433q140-8 286 10" fill="none" stroke="#d3e2be" stroke-opacity=".62" stroke-width="2"/>
+
+                <path d="M538 449q127-8 258 5v101H538z" fill="#315d42"/>
+                <path d="M538 449q127-8 258 5v17q-131-16-258-5z" fill="url(#water)"/>
+                <path d="M538 463q127-8 258 5" fill="none" stroke="#d3e2be" stroke-opacity=".58" stroke-width="2"/>
+                <path d="M538 471q127-8 258 5v79H538z" fill="url(#field-ripples)" opacity=".48"/>
+
+                <path d="M796 464q83 5 164 50v26H796z" fill="#385e40"/>
+                <path d="M796 464q83 5 164 50v17q-81-43-164-50z" fill="url(#water)"/>
+              </g>
+
+              <g fill="url(#old-stone)" stroke="#d0c5a1" stroke-opacity=".5" stroke-width="2">
+                <path d="M131 286h84v9h-84zM140 277h66v10h-66zM150 265h45v13h-45z"/>
+                <path d="M729 315h78v9h-78zM738 306h60v10h-60zM748 294h40v13h-40z"/>
+                <path d="M427 252h108v12H427zM438 241h86v13h-86zM448 224h66v19h-66z"/>
+              </g>
+              <g fill="url(#stone-blocks)" opacity=".75">
+                <path d="M131 286h84v9h-84zM140 277h66v10h-66zM150 265h45v13h-45z"/>
+                <path d="M729 315h78v9h-78zM738 306h60v10h-60zM748 294h40v13h-40z"/>
+                <path d="M427 252h108v12H427zM438 241h86v13h-86zM448 224h66v19h-66z"/>
+              </g>
+
+              <g class="bell-shrines" stroke-linejoin="round">
+                <path d="M457 225q3-24 31-37 28 13 31 37" fill="#53645e" stroke="#c5b88f" stroke-width="3"/>
+                <path d="M451 228h74v8h-74zM462 214h52v5h-52z" fill="#9d916e" stroke="#d3c59b" stroke-width="2"/>
+                <path d="M474 228v16m28-16v16" stroke="#c8b98f" stroke-width="2"/>
+                <path d="M482 232q6-8 12 0l5 13h-22z" fill="#d5aa62" stroke="#f0d48b" stroke-width="2"/>
+                <path d="M488 231v-7m0 22v5" stroke="#f0d48b" stroke-width="2"/>
+                <circle cx="488" cy="222" r="3" fill="#efd68f" stroke="none"/>
+
+                <path d="M68 279q2-18 20-28 18 10 20 28" fill="#465c56" stroke="#bcae84" stroke-width="2"/>
+                <path d="M63 281h50v6H63zM73 269h31v5H73z" fill="#958b6b" stroke="#c7b98e" stroke-width="1.5"/>
+                <path d="M80 281v11m16-11v11" stroke="#beae82" stroke-width="2"/>
+                <path d="M85 284q3-5 7 0l3 8h-13z" fill="#d5aa62" stroke="#f0d48b" stroke-width="1.5"/>
+
+                <path d="M842 307q2-18 20-28 18 10 20 28" fill="#465c56" stroke="#bcae84" stroke-width="2"/>
+                <path d="M837 309h50v6h-50zM847 297h31v5h-31z" fill="#958b6b" stroke="#c7b98e" stroke-width="1.5"/>
+                <path d="M854 309v11m16-11v11" stroke="#beae82" stroke-width="2"/>
+                <path d="M859 312q3-5 7 0l3 8h-13z" fill="#d5aa62" stroke="#f0d48b" stroke-width="1.5"/>
+              </g>
+
+              <g class="sluices" stroke-linecap="round">
+                <path d="M305 337v37m34-43v39m-42-34h50m-43 10h37m-34 11h30" fill="none" stroke="#4b392f" stroke-width="8"/>
+                <path d="M305 335v38m34-43v39m-43-35h50m-43 10h37m-34 11h30" fill="none" stroke="url(#timber)" stroke-width="5"/>
+                <path d="M310 344h32M309 355h29" stroke="#d3aa72" stroke-opacity=".72" stroke-width="1.5"/>
+                <path d="M695 411v38m35-34v40m-43-34h50m-42 11h37m-34 11h30" fill="none" stroke="#4b392f" stroke-width="8"/>
+                <path d="M695 409v39m35-34v40m-43-35h50m-42 11h37m-34 11h30" fill="none" stroke="url(#timber)" stroke-width="5"/>
+                <path d="M700 419h32m-32 11h37m-34 11h30" stroke="#d3aa72" stroke-opacity=".72" stroke-width="1.5"/>
+                <path d="M330 372q8 11 19 2m366 71q9 12 20 3" fill="none" stroke="#b6e2d3" stroke-opacity=".8" stroke-width="3"/>
+              </g>
+
+              <g fill="none" stroke="#d4eee0" stroke-linecap="round" opacity=".52">
+                <path d="M42 321q19-4 39-1m115-11q20-4 35-1m102 31q22-5 42-3m387-29q20-4 37 1m120 28q17 0 30 5"/>
+                <path d="M57 397q16-5 31-6m197-1q19-3 34-1m258 64q21-2 34 1m89-17q16 3 31 8"/>
+                <path d="M117 483q22-8 43-7m165-16q16-2 30 0m372 24q18 1 32 7"/>
+              </g>
+
+              <g fill="#bad18d" opacity=".66">
+                <path d="M24 305q-12-17-10-29 13 12 15 26 1-19 13-30 2 20-8 34zM234 332q-12-17-10-29 13 12 15 26 1-19 13-30 2 20-8 34z"/>
+                <path d="M557 352q-12-17-10-29 13 12 15 26 1-19 13-30 2 20-8 34zM933 354q-12-17-10-29 13 12 15 26 1-19 13-30 2 20-8 34z"/>
+                <path d="M478 438q-12-17-10-29 13 12 15 26 1-19 13-30 2 20-8 34zM182 453q-12-17-10-29 13 12 15 26 1-19 13-30 2 20-8 34z"/>
+              </g>
+
+              <g class="rain" stroke="#d6e8e4" stroke-linecap="round">
+                <path d="M44 21l-7 20m82-32-8 22m136-14-7 19m93-22-8 22m111-16-7 19m104-28-8 22m105-14-8 22m130-26-8 22m92-16-7 20"/>
+                <path d="M21 137l-7 19m115-29-8 22m124-16-7 20m99-25-8 22m104-13-7 19m128-27-8 22m112-15-7 20m132-25-8 22m101-12-7 18"/>
+                <path d="M58 226l-8 22m121-18-7 20m130-25-8 22m113-13-7 19m127-24-8 22m124-18-7 20m117-24-8 22m111-15-7 20"/>
+              </g>
+
+              <rect y="490" width="960" height="50" fill="#172c2d" opacity=".23"/>
+              <path d="M0 521q156-16 291 4t300-4q188-17 369 8v11H0z" fill="#183238" opacity=".72"/>
+            </svg>
             <canvas id="game-canvas" width="960" height="540" aria-label="Monsoon Carillon game area">
               Your browser does not support HTML Canvas.
             </canvas>

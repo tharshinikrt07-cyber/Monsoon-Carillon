@@ -1,0 +1,101 @@
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(194, 215, 218, .2);
+  border-radius: 8px;
+  background: #152431;
+}
+
+.terrace-scene,
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.terrace-scene {
+  z-index: 0;
+  pointer-events: none;
+}
+
+#game-canvas {
+  z-index: 1;
+  background: transparent;
+}
+
+.canvas-caption {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 14px;
+  border-top: 1px solid rgba(191, 212, 221, .2);
+  color: #e2e8dd;
+  background: linear-gradient(90deg, rgba(15, 28, 35, .9), rgba(15, 28, 35, .72));
+  font: 9px "Consolas", monospace;
+  letter-spacing: .04em;
+}
+
+.canvas-caption > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.caption-location {
+  margin-left: auto;
+  color: #c3d5c6;
+  letter-spacing: .14em;
+}
+
+.legend-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.sigil-dot {
+  background: #e8c77d;
+  box-shadow: 0 0 8px #e8c77d;
+}
+
+.spirit-dot {
+  background: #c18dec;
+  box-shadow: 0 0 8px #c18dec;
+}
+
+.mist {
+  animation: terrace-mist 24s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rain {
+  animation: terrace-rain 1.8s linear infinite alternate;
+}
+
+@keyframes terrace-mist {
+  from { translate: -10px 0; }
+  to { translate: 12px 4px; }
+}
+
+@keyframes terrace-rain {
+  from { translate: 0 -7px; }
+  to { translate: 0 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mist,
+  .rain { animation: none; }
+}
