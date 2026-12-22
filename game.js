@@ -37,7 +37,9 @@
       crateDetail: "rgba(68, 46, 34, .78)",
       crateHighlight: "rgba(239, 211, 158, .75)",
       goalGlow: "rgba(245, 220, 151, .35)",
+      goalActiveGlow: "rgba(255, 226, 137, .68)",
       goalEdge: "rgba(242, 213, 143, .78)",
+      goalActiveEdge: "#fff0bc",
       goalFill: "#f0d48e",
       goalHighlight: "#fff0bc"
     },
@@ -53,7 +55,9 @@
       crateDetail: "rgba(24, 54, 51, .82)",
       crateHighlight: "rgba(204, 239, 214, .76)",
       goalGlow: "rgba(151, 226, 199, .3)",
+      goalActiveGlow: "rgba(167, 244, 208, .66)",
       goalEdge: "rgba(182, 224, 200, .82)",
+      goalActiveEdge: "#e0f4dc",
       goalFill: "#9fd2ba",
       goalHighlight: "#e0f4dc"
     }
@@ -146,12 +150,15 @@
       }
     }
 
-    BOX_TYPES.forEach(type => {
+    BOX_TYPES.forEach((type, index) => {
+      const box = boxes[index];
+      const occupied = box.column === type.goal.column && box.row === type.goal.row;
       drawGoal(
         x + type.goal.column * (TILE_SIZE + TILE_GAP),
         y + type.goal.row * (TILE_SIZE + TILE_GAP),
         TILE_SIZE,
-        type
+        type,
+        occupied
       );
     });
     boxPositions.forEach((position, index) => {
@@ -302,20 +309,32 @@
     }
   }
 
-  function drawGoal(x, y, tile, type) {
+  function drawGoal(x, y, tile, type, occupied) {
     const centerX = x + tile / 2;
     const centerY = y + tile / 2 - 3;
-    const glow = context.createRadialGradient(centerX, centerY, 2, centerX, centerY, 24);
-    glow.addColorStop(0, type.goalGlow);
+    const glow = context.createRadialGradient(centerX, centerY, 2, centerX, centerY, occupied ? 34 : 24);
+    glow.addColorStop(0, occupied ? type.goalActiveGlow : type.goalGlow);
     glow.addColorStop(1, "rgba(245, 220, 151, 0)");
     context.fillStyle = glow;
     context.fillRect(x, y, tile, tile);
 
-    context.strokeStyle = type.goalEdge;
-    context.lineWidth = 1.5;
+    if (occupied) {
+      context.shadowColor = type.goalFill;
+      context.shadowBlur = 16;
+    }
+    context.strokeStyle = occupied ? type.goalActiveEdge : type.goalEdge;
+    context.lineWidth = occupied ? 2.5 : 1.5;
     context.beginPath();
-    context.arc(centerX, centerY, 16, 0, Math.PI * 2);
+    context.arc(centerX, centerY, occupied ? 20 : 16, 0, Math.PI * 2);
     context.stroke();
+    context.shadowBlur = 0;
+    if (occupied) {
+      context.setLineDash([2, 3]);
+      context.beginPath();
+      context.arc(centerX, centerY, 23, 0, Math.PI * 2);
+      context.stroke();
+      context.setLineDash([]);
+    }
     context.beginPath();
     context.arc(centerX, centerY, 11, 0, Math.PI * 2);
     context.stroke();
