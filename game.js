@@ -8,13 +8,17 @@
   const boxDelay = document.getElementById("box-delay");
   const canvas = document.getElementById("game-canvas");
   const context = canvas.getContext("2d");
+  const pendingMovesElement = document.getElementById("pending-moves");
+  const emptyQueueLabel = document.getElementById("move-queue-empty");
   const SLIDE_DURATION = 220;
+  const MAX_QUEUED_MOVES = 8;
   let startedAt = null;
   let intervalId = null;
   const startingBox = { column: 2, row: 3 };
   let box = { ...startingBox };
   let slide = null;
   let slideFrame = null;
+  let queuedMoves = [];
 
   function roundedRectPath(x, y, width, height, radius) {
     context.beginPath();
@@ -92,36 +96,66 @@
     drawPuzzleBoard(boxPosition);
   }
 
-  function slideBox(columnDelta, rowDelta) {
-    if (!slide) {
-      const target = {
-        column: box.column + columnDelta,
-        row: box.row + rowDelta
-      };
-      if (target.column < 0 || target.column >= 7 || target.row < 0 || target.row >= 5) return;
-      slide = { from: { ...box }, to: target, start: performance.now() };
-    } else {
-      return;
-    }
+  function renderPendingMoves() {
+    pendingMovesElement.replaceChildren(...queuedMoves.map(move => {
+      const arrow = document.createElement("li");
+      arrow.className = "pending-move";
+      arrow.textContent = move.arrow;
+      arrow.setAttribute("aria-label", `${move.direction} move`);
+      return arrow;
+    }));
+    emptyQueueLabel.hidden = queuedMoves.length > 0;
+  }
 
+  function startSlide(target) {
+    slide = { from: { ...box }, to: target, start: performance.now() };
+    const activeSlide = slide;
     function animate(timestamp) {
-      const progress = Math.min((timestamp - slide.start) / SLIDE_DURATION, 1);
+      if (slide !== activeSlide) return;
+      const progress = Math.min((timestamp - activeSlide.start) / SLIDE_DURATION, 1);
       const eased = progress * progress * (3 - 2 * progress);
       const position = {
-        column: slide.from.column + (slide.to.column - slide.from.column) * eased,
-        row: slide.from.row + (slide.to.row - slide.from.row) * eased
+        column: activeSlide.from.column + (activeSlide.to.column - activeSlide.from.column) * eased,
+        row: activeSlide.from.row + (activeSlide.to.row - activeSlide.from.row) * eased
       };
       renderBoard(position);
 
       if (progress < 1) {
         slideFrame = window.requestAnimationFrame(animate);
       } else {
-        box = slide.to;
+        box = activeSlide.to;
         slide = null;
         slideFrame = null;
+        if (queuedMoves.length > 0) {
+          const nextMove = queuedMoves.shift();
+          renderPendingMoves();
+          startSlide(nextMove.target);
+        }
       }
     }
     slideFrame = window.requestAnimationFrame(animate);
+  }
+
+  function slideBox(columnDelta, rowDelta, arrow, direction) {
+    const lastQueuedMove = queuedMoves[queuedMoves.length - 1];
+    const position = lastQueuedMove
+      ? lastQueuedMove.target
+      : slide
+        ? slide.to
+        : box;
+    const target = {
+      column: position.column + columnDelta,
+      row: position.row + rowDelta
+    };
+    if (target.column < 0 || target.column >= 7 || target.row < 0 || target.row >= 5) return;
+
+    if (slide) {
+      if (queuedMoves.length >= MAX_QUEUED_MOVES) return;
+      queuedMoves.push({ target, arrow, direction });
+      renderPendingMoves();
+    } else {
+      startSlide(target);
+    }
   }
 
   function drawGoal(x, y, tile) {
@@ -240,6 +274,8 @@
       slideFrame = null;
     }
     slide = null;
+    queuedMoves = [];
+    renderPendingMoves();
     box = { ...startingBox };
     renderBoard(box);
     renderTimer(0);
@@ -250,18 +286,23 @@
   function handleMovement(event) {
     if (intervalId === null) return;
     const directions = {
-      ArrowLeft: [-1, 0], a: [-1, 0],
-      ArrowRight: [1, 0], d: [1, 0],
-      ArrowUp: [0, -1], w: [0, -1],
-      ArrowDown: [0, 1], s: [0, 1]
+      ArrowLeft: { column: -1, row: 0, arrow: "←", direction: "Left" },
+      a: { column: -1, row: 0, arrow: "←", direction: "Left" },
+      ArrowRight: { column: 1, row: 0, arrow: "→", direction: "Right" },
+      d: { column: 1, row: 0, arrow: "→", direction: "Right" },
+      ArrowUp: { column: 0, row: -1, arrow: "↑", direction: "Up" },
+      w: { column: 0, row: -1, arrow: "↑", direction: "Up" },
+      ArrowDown: { column: 0, row: 1, arrow: "↓", direction: "Down" },
+      s: { column: 0, row: 1, arrow: "↓", direction: "Down" }
     };
     const direction = directions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
     if (!direction) return;
     event.preventDefault();
     if (event.repeat) return;
-    slideBox(direction[0], direction[1]);
+    slideBox(direction.column, direction.row, direction.arrow, direction.direction);
   }
 
+  renderPendingMoves();
   boxDelay.textContent = `${SLIDE_DURATION} ms`;
   renderBoard(box);
   playButton.addEventListener("click", beginGame);

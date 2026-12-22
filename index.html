@@ -232,6 +232,12 @@
             </section>
           </div>
 
+          <div class="move-queue" aria-label="Queued box moves">
+            <span class="move-queue-label">UP NEXT</span>
+            <span class="move-queue-empty" id="move-queue-empty">No moves queued</span>
+            <ol class="pending-moves" id="pending-moves" aria-label="Pending box moves" aria-live="polite"></ol>
+          </div>
+
           <div class="game-footer">
             <p id="status-message" role="status" aria-live="polite">Find the three rain sigils and awaken the carillon.</p>
             <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
