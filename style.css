@@ -343,6 +343,39 @@
 .direction-down { grid-column: 2; grid-row: 2; }
 .direction-right { grid-column: 3; grid-row: 2; }
 
+.level-tutorial {
+  margin-top: 15px;
+  padding: 12px 13px;
+  border: 1px solid rgba(145, 214, 206, .2);
+  border-radius: 6px;
+  background: linear-gradient(145deg, rgba(30, 58, 55, .54), rgba(17, 38, 40, .62));
+}
+
+.level-tutorial h3 {
+  margin: 0 0 9px;
+  color: #d7c58e;
+  font: 9px "Consolas", monospace;
+  letter-spacing: .15em;
+}
+
+.level-tutorial ol {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding-left: 17px;
+}
+
+.level-tutorial li {
+  padding-left: 3px;
+  color: #bfcec5;
+  font: 10px/1.45 "Segoe UI", sans-serif;
+}
+
+.level-tutorial li::marker {
+  color: #e8c77d;
+  font: 10px "Consolas", monospace;
+}
+
 .move-queue-label {
   color: #91a99f;
   font-size: 8px;
