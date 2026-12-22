@@ -9,6 +9,10 @@
   const context = canvas.getContext("2d");
   let startedAt = null;
   let intervalId = null;
+  const startingBox = { column: 2, row: 3 };
+  let box = { ...startingBox };
+  let slide = null;
+  let slideFrame = null;
 
   function roundedRectPath(x, y, width, height, radius) {
     context.beginPath();
@@ -20,7 +24,7 @@
     context.closePath();
   }
 
-  function drawPuzzleBoard() {
+  function drawPuzzleBoard(boxPosition) {
     const columns = 7;
     const rows = 5;
     const tile = 48;
@@ -73,8 +77,50 @@
     }
 
     drawGoal(x + 5 * (tile + gap), y + 1 * (tile + gap), tile);
-    drawCrate(x + 2 * (tile + gap), y + 3 * (tile + gap), tile);
+    drawCrate(
+      x + boxPosition.column * (tile + gap),
+      y + boxPosition.row * (tile + gap),
+      tile
+    );
     context.restore();
+  }
+
+  function renderBoard(boxPosition) {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    drawPuzzleBoard(boxPosition);
+  }
+
+  function slideBox(columnDelta, rowDelta) {
+    if (!slide) {
+      const target = {
+        column: box.column + columnDelta,
+        row: box.row + rowDelta
+      };
+      if (target.column < 0 || target.column >= 7 || target.row < 0 || target.row >= 5) return;
+      slide = { from: { ...box }, to: target, start: performance.now() };
+    } else {
+      return;
+    }
+
+    const duration = 220;
+    function animate(timestamp) {
+      const progress = Math.min((timestamp - slide.start) / duration, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      const position = {
+        column: slide.from.column + (slide.to.column - slide.from.column) * eased,
+        row: slide.from.row + (slide.to.row - slide.from.row) * eased
+      };
+      renderBoard(position);
+
+      if (progress < 1) {
+        slideFrame = window.requestAnimationFrame(animate);
+      } else {
+        box = slide.to;
+        slide = null;
+        slideFrame = null;
+      }
+    }
+    slideFrame = window.requestAnimationFrame(animate);
   }
 
   function drawGoal(x, y, tile) {
@@ -188,12 +234,35 @@
 
   function returnToStart() {
     stopTimer();
+    if (slideFrame !== null) {
+      window.cancelAnimationFrame(slideFrame);
+      slideFrame = null;
+    }
+    slide = null;
+    box = { ...startingBox };
+    renderBoard(box);
     renderTimer(0);
     startScreen.hidden = false;
     playButton.focus();
   }
 
-  drawPuzzleBoard();
+  function handleMovement(event) {
+    if (intervalId === null) return;
+    const directions = {
+      ArrowLeft: [-1, 0], a: [-1, 0],
+      ArrowRight: [1, 0], d: [1, 0],
+      ArrowUp: [0, -1], w: [0, -1],
+      ArrowDown: [0, 1], s: [0, 1]
+    };
+    const direction = directions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+    if (!direction) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    slideBox(direction[0], direction[1]);
+  }
+
+  renderBoard(box);
   playButton.addEventListener("click", beginGame);
   restartButton.addEventListener("click", returnToStart);
+  window.addEventListener("keydown", handleMovement);
 })();
