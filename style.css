@@ -250,6 +250,57 @@
   font: 9px "Consolas", monospace;
 }
 
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+  color: #b7c1c3;
+  font: 10px/1.4 "Segoe UI", sans-serif;
+}
+
+.movement-keysets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.key-cluster {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.key-cluster > span {
+  display: flex;
+  gap: 2px;
+}
+
+.key-cluster kbd,
+.wide-key {
+  min-width: 17px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 3px;
+  border: 1px solid rgba(202, 217, 215, .28);
+  border-radius: 3px;
+  color: #e1dfd0;
+  background: rgba(5, 13, 23, .36);
+  font: 9px "Consolas", monospace;
+}
+
+.key-or {
+  color: #91a99f;
+  font: italic 9px Georgia, serif;
+}
+
+.wide-key {
+  min-width: 52px;
+  height: 22px;
+}
+
 .move-queue-label {
   color: #91a99f;
   font-size: 8px;
