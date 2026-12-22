@@ -55,6 +55,7 @@
 
 .game-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -81,6 +82,12 @@
 
 .timer-chip time {
   min-width: 38px;
+  color: #f0eadc;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-chip output {
+  min-width: 24px;
   color: #f0eadc;
   font-variant-numeric: tabular-nums;
 }
@@ -462,6 +469,7 @@
   .timer-chip,
   .level-chip { gap: 5px; padding: 6px 7px; font-size: 8px; }
   .timer-chip > span { font-size: 7px; }
+  .game-meta { gap: 4px; }
   .canvas-caption { gap: 8px; padding: 0 7px; font-size: 7px; }
   .canvas-caption .caption-location { display: none; }
   .legend-dot { width: 6px; height: 6px; }

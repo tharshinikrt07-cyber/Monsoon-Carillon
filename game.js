@@ -5,6 +5,8 @@
   const playButton = document.getElementById("play-button");
   const restartButton = document.getElementById("restart-button");
   const timer = document.getElementById("game-timer");
+  const moveCountDisplay = document.getElementById("move-count");
+  const scoreDisplay = document.getElementById("score-count");
   const levelTitle = document.getElementById("level-title");
   const levelIndicator = document.getElementById("level-indicator");
   const locationLabel = document.getElementById("location-label");
@@ -25,6 +27,9 @@
   const GRID_WIDTH = COLUMNS * TILE_SIZE + (COLUMNS - 1) * TILE_GAP;
   const GRID_X = (canvas.width - GRID_WIDTH) / 2;
   const GRID_Y = 154;
+  const TIME_LIMIT_SECONDS = 120;
+  const TIME_SCORE_WEIGHT = 100;
+  const MOVE_SCORE_PENALTY = 10;
   const BOX_TYPES = [
     {
       id: "amber",
@@ -110,6 +115,8 @@
   };
   let startedAt = null;
   let intervalId = null;
+  let remainingSeconds = TIME_LIMIT_SECONDS;
+  let moveCount = 0;
   let levelIndex = 0;
   let boxes = createBoxes(levelIndex);
   let selectedBoxIndex = 0;
@@ -141,6 +148,41 @@
       step.textContent = text;
       return step;
     }));
+  }
+
+  function calculateScore() {
+    return Math.max(0, remainingSeconds * TIME_SCORE_WEIGHT - moveCount * MOVE_SCORE_PENALTY);
+  }
+
+  function renderScore() {
+    moveCountDisplay.textContent = String(moveCount);
+    scoreDisplay.textContent = calculateScore().toLocaleString("en-US");
+  }
+
+  function refreshCountdown() {
+    if (startedAt !== null) {
+      remainingSeconds = Math.max(
+        0,
+        TIME_LIMIT_SECONDS - Math.floor((Date.now() - startedAt) / 1000)
+      );
+    }
+    renderTimer(remainingSeconds);
+    renderScore();
+  }
+
+  function handleTimeExpired() {
+    if (intervalId === null) return;
+    stopTimer();
+    stopHazardAnimation();
+    if (slideFrame !== null) {
+      window.cancelAnimationFrame(slideFrame);
+      slideFrame = null;
+    }
+    slide = null;
+    queuedMoves = [];
+    renderPendingMoves();
+    renderBoard();
+    statusMessage.textContent = `Time is up. Final score: ${scoreDisplay.textContent}. Restart to try again.`;
   }
 
   function roundedRectPath(x, y, width, height, radius) {
@@ -385,6 +427,13 @@
   }
 
   function slideBox(columnDelta, rowDelta, arrow, direction) {
+    if (intervalId === null) return;
+    refreshCountdown();
+    if (remainingSeconds === 0) {
+      handleTimeExpired();
+      return;
+    }
+
     const boxIndex = selectedBoxIndex;
     const selectedBox = boxes[boxIndex];
     const lastQueuedMove = queuedMoves.slice().reverse().find(move => move.boxIndex === boxIndex);
@@ -410,17 +459,26 @@
     } else {
       startSlide(boxIndex, target);
     }
+    moveCount += 1;
+    renderScore();
   }
 
   function updatePuzzleStatus() {
     const completedBoxes = boxes.filter(box => box.column === box.goal.column && box.row === box.goal.row);
     if (completedBoxes.length === boxes.length) {
-      if (levelIndex < LEVELS.length - 1) {
-        statusMessage.textContent = slide || queuedMoves.length > 0
-          ? "Both boxes are home. Let queued moves finish, then press Enter."
-          : `Level ${levelIndex + 1} solved! Press Enter to continue.`;
+      if (slide || queuedMoves.length > 0) {
+        statusMessage.textContent = "Both boxes are home. Let queued moves finish, then press Enter.";
+      } else if (levelIndex < LEVELS.length - 1) {
+        statusMessage.textContent = `Level ${levelIndex + 1} solved! Press Enter to continue.`;
       } else {
-        statusMessage.textContent = "Both boxes reached their matching bells. The carillon sings!";
+        refreshCountdown();
+        if (remainingSeconds === 0) {
+          handleTimeExpired();
+        } else {
+          stopTimer();
+          stopHazardAnimation();
+          statusMessage.textContent = `Both boxes reached their matching bells. Final score: ${scoreDisplay.textContent}.`;
+        }
       }
     } else if (completedBoxes.length > 0) {
       const remainingBox = boxes.find(box => box.column !== box.goal.column || box.row !== box.goal.row);
@@ -596,10 +654,15 @@
   function beginGame() {
     if (intervalId !== null) return;
     startScreen.hidden = true;
+    remainingSeconds = TIME_LIMIT_SECONDS;
+    moveCount = 0;
+    renderTimer(remainingSeconds);
+    renderScore();
     statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     startedAt = Date.now();
     intervalId = window.setInterval(() => {
-      renderTimer(Math.floor((Date.now() - startedAt) / 1000));
+      refreshCountdown();
+      if (remainingSeconds === 0) handleTimeExpired();
     }, 250);
     startHazardAnimation();
   }
@@ -618,7 +681,10 @@
     selectedBoxIndex = 0;
     updateLevelDetails();
     renderBoard();
-    renderTimer(0);
+    remainingSeconds = TIME_LIMIT_SECONDS;
+    moveCount = 0;
+    renderTimer(remainingSeconds);
+    renderScore();
     statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     startScreen.hidden = false;
     playButton.focus();

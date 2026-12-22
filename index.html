@@ -27,9 +27,17 @@
               <h1 id="level-title">The Drowned Courtyard</h1>
             </div>
             <div class="game-meta">
-              <div class="timer-chip" aria-label="Elapsed game time">
-                <span>TIME</span>
-                <time id="game-timer" datetime="PT0S">00:00</time>
+              <div class="timer-chip" aria-label="Remaining game time">
+                <span>TIME LEFT</span>
+                <time id="game-timer" datetime="PT120S">02:00</time>
+              </div>
+              <div class="timer-chip" aria-label="Moves used">
+                <span>MOVES</span>
+                <output id="move-count">0</output>
+              </div>
+              <div class="timer-chip" aria-label="Current score">
+                <span>SCORE</span>
+                <output id="score-count">12,000</output>
               </div>
               <div class="level-chip" id="level-indicator">LEVEL 01 <span>/ 02</span></div>
             </div>
