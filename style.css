@@ -227,6 +227,18 @@
   box-shadow: 0 0 8px #c18dec;
 }
 
+.box-dot {
+  border: 1px solid #e0bd7d;
+  border-radius: 2px;
+  background: #bd8b55;
+  box-shadow: 0 0 7px rgba(224, 189, 125, .45);
+}
+
+.legend-delay {
+  color: #f0d49a;
+  font-variant-numeric: tabular-nums;
+}
+
 .mist {
   animation: terrace-mist 24s ease-in-out infinite alternate;
   transform-box: fill-box;
@@ -258,6 +270,9 @@
   .timer-chip,
   .level-chip { gap: 5px; padding: 6px 7px; font-size: 8px; }
   .timer-chip > span { font-size: 7px; }
+  .canvas-caption { gap: 8px; padding: 0 7px; font-size: 7px; }
+  .canvas-caption .caption-location { display: none; }
+  .legend-dot { width: 6px; height: 6px; }
   .start-screen { padding: 14px; }
   .start-card { padding: 18px 15px; }
   .start-controls { margin-bottom: 14px; }

@@ -5,8 +5,10 @@
   const playButton = document.getElementById("play-button");
   const restartButton = document.getElementById("restart-button");
   const timer = document.getElementById("game-timer");
+  const boxDelay = document.getElementById("box-delay");
   const canvas = document.getElementById("game-canvas");
   const context = canvas.getContext("2d");
+  const SLIDE_DURATION = 220;
   let startedAt = null;
   let intervalId = null;
   const startingBox = { column: 2, row: 3 };
@@ -102,9 +104,8 @@
       return;
     }
 
-    const duration = 220;
     function animate(timestamp) {
-      const progress = Math.min((timestamp - slide.start) / duration, 1);
+      const progress = Math.min((timestamp - slide.start) / SLIDE_DURATION, 1);
       const eased = progress * progress * (3 - 2 * progress);
       const position = {
         column: slide.from.column + (slide.to.column - slide.from.column) * eased,
@@ -261,6 +262,7 @@
     slideBox(direction[0], direction[1]);
   }
 
+  boxDelay.textContent = `${SLIDE_DURATION} ms`;
   renderBoard(box);
   playButton.addEventListener("click", beginGame);
   restartButton.addEventListener("click", returnToStart);

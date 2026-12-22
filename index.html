@@ -213,9 +213,10 @@
             <canvas id="game-canvas" width="960" height="540" aria-label="Terrace puzzle grid with a wooden box and bell goal">
               Your browser does not support HTML Canvas.
             </canvas>
-            <div class="canvas-caption" aria-hidden="true">
+            <div class="canvas-caption" role="group" aria-label="Canvas legend and location">
               <span><i class="legend-dot sigil-dot"></i> Rain sigil</span>
               <span><i class="legend-dot spirit-dot"></i> Storm spirit</span>
+              <span><i class="legend-dot box-dot"></i> Wood box <span class="legend-delay" id="box-delay">220 ms</span></span>
               <span class="caption-location" id="location-label">THE SUNKEN GARDEN</span>
             </div>
             <section class="start-screen" id="start-screen" aria-labelledby="start-title">
