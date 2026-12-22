@@ -64,6 +64,7 @@
       title: "The Drowned Courtyard",
       location: "THE SUNKEN GARDEN",
       gridTitle: "T E R R A C E   G R I D",
+      hazard: null,
       walls: new Set(["3,0", "3,1", "3,2", "3,3", "3,4", "1,2", "5,2"]),
       boxes: {
         amber: { start: { column: 1, row: 4 }, goal: { column: 1, row: 0 } },
@@ -79,6 +80,11 @@
       title: "The Bell-Tower of Mists",
       location: "THE VEILED BELL-TOWER",
       gridTitle: "T H E   B E L L - T O W E R",
+      hazard: {
+        from: { column: 3, row: 0 },
+        to: { column: 3, row: 4 },
+        period: 4200
+      },
       walls: new Set(["3,0", "3,1", "3,2", "3,3", "3,4", "1,1", "2,2", "5,1", "4,2"]),
       boxes: {
         amber: { start: { column: 1, row: 0 }, goal: { column: 1, row: 4 } },
@@ -86,7 +92,7 @@
       },
       tutorial: [
         "Select each box; amber slides in 220 ms and teal in 440 ms.",
-        "The inner stones block the direct route. Follow the outer lanes.",
+        "The wisp follows the faint line; the outer lanes stay clear.",
         "Bring both boxes to their matching bells, then press Enter."
       ]
     }
@@ -109,6 +115,7 @@
   let selectedBoxIndex = 0;
   let slide = null;
   let slideFrame = null;
+  let hazardFrame = null;
   let queuedMoves = [];
 
   function createBoxes(index) {
@@ -201,6 +208,12 @@
       }
     }
 
+    const hazard = LEVELS[levelIndex].hazard;
+    if (hazard) {
+      drawHazardPath(hazard);
+      drawHazard(hazard);
+    }
+
     boxes.forEach((box, index) => {
       const type = BOX_TYPES[index];
       const occupied = box.column === box.goal.column && box.row === box.goal.row;
@@ -249,6 +262,57 @@
     context.beginPath();
     context.ellipse(x + 13, y + 5, 7, 2, -.2, 0, Math.PI * 2);
     context.fill();
+  }
+
+  function drawHazardPath(hazard) {
+    const centerX = GRID_X + hazard.from.column * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+    const startY = GRID_Y + hazard.from.row * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+    const endY = GRID_Y + hazard.to.row * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+    context.save();
+    context.strokeStyle = "rgba(204, 175, 229, .32)";
+    context.lineWidth = 2;
+    context.setLineDash([3, 6]);
+    context.beginPath();
+    context.moveTo(centerX, startY);
+    context.lineTo(centerX, endY);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = "rgba(204, 175, 229, .5)";
+    [startY, endY].forEach(y => {
+      context.beginPath();
+      context.arc(centerX, y, 3, 0, Math.PI * 2);
+      context.fill();
+    });
+    context.restore();
+  }
+
+  function drawHazard(hazard) {
+    const phase = (performance.now() % hazard.period) / hazard.period;
+    const progress = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+    const column = hazard.from.column + (hazard.to.column - hazard.from.column) * progress;
+    const row = hazard.from.row + (hazard.to.row - hazard.from.row) * progress;
+    const x = GRID_X + column * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+    const y = GRID_Y + row * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
+    context.save();
+    context.translate(x, y);
+    context.shadowColor = "#d3a5ed";
+    context.shadowBlur = 14;
+    context.fillStyle = "#b982d1";
+    context.beginPath();
+    context.arc(0, -2, 9, Math.PI, 0);
+    context.quadraticCurveTo(11, 10, 6, 10);
+    context.lineTo(1, 7);
+    context.lineTo(-4, 11);
+    context.lineTo(-8, 8);
+    context.quadraticCurveTo(-12, 7, -9, -2);
+    context.fill();
+    context.shadowBlur = 0;
+    context.fillStyle = "#283344";
+    context.beginPath();
+    context.arc(-3, -1, 1.2, 0, Math.PI * 2);
+    context.arc(3, -1, 1.2, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
   }
 
   function getBoxPositions() {
@@ -380,6 +444,29 @@
     updateLevelDetails();
     renderBoard();
     statusMessage.textContent = "Level 2: Guide each box through the outer lane to its matching bell.";
+    startHazardAnimation();
+  }
+
+  function animateHazard() {
+    if (intervalId === null || !LEVELS[levelIndex].hazard) {
+      hazardFrame = null;
+      return;
+    }
+    renderBoard();
+    hazardFrame = window.requestAnimationFrame(animateHazard);
+  }
+
+  function startHazardAnimation() {
+    if (hazardFrame === null && LEVELS[levelIndex].hazard) {
+      hazardFrame = window.requestAnimationFrame(animateHazard);
+    }
+  }
+
+  function stopHazardAnimation() {
+    if (hazardFrame !== null) {
+      window.cancelAnimationFrame(hazardFrame);
+      hazardFrame = null;
+    }
   }
 
   function drawGoal(x, y, tile, type, occupied) {
@@ -514,10 +601,12 @@
     intervalId = window.setInterval(() => {
       renderTimer(Math.floor((Date.now() - startedAt) / 1000));
     }, 250);
+    startHazardAnimation();
   }
 
   function returnToStart() {
     stopTimer();
+    stopHazardAnimation();
     if (slideFrame !== null) {
       window.cancelAnimationFrame(slideFrame);
       slideFrame = null;
