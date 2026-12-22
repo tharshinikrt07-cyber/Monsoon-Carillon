@@ -3,6 +3,12 @@
 
   const startScreen = document.getElementById("start-screen");
   const playButton = document.getElementById("play-button");
+  const resultScreen = document.getElementById("result-screen");
+  const resultKicker = document.getElementById("result-kicker");
+  const resultTitle = document.getElementById("result-title");
+  const resultCopy = document.getElementById("result-copy");
+  const retryButton = document.getElementById("retry-button");
+  const nextLevelButton = document.getElementById("next-level-button");
   const restartButton = document.getElementById("restart-button");
   const timer = document.getElementById("game-timer");
   const moveCountDisplay = document.getElementById("move-count");
@@ -182,7 +188,28 @@
     queuedMoves = [];
     renderPendingMoves();
     renderBoard();
-    statusMessage.textContent = `Time is up. Final score: ${scoreDisplay.textContent}. Restart to try again.`;
+    statusMessage.textContent = `Time is up. Final score: ${scoreDisplay.textContent}. Retry to try again.`;
+    showResult("lose");
+  }
+
+  function showResult(result) {
+    const hasNextLevel = result === "level-complete" && levelIndex < LEVELS.length - 1;
+    nextLevelButton.hidden = !hasNextLevel;
+    if (result === "lose") {
+      resultKicker.textContent = "THE RAIN OUTLASTED YOU";
+      resultTitle.textContent = "Time has run out";
+      resultCopy.textContent = `Final score: ${scoreDisplay.textContent}. Retry this level to try again.`;
+    } else if (hasNextLevel) {
+      resultKicker.textContent = `LEVEL 0${levelIndex + 1} COMPLETE`;
+      resultTitle.textContent = "The bells answer";
+      resultCopy.textContent = `Score: ${scoreDisplay.textContent}. Continue to ${LEVELS[levelIndex + 1].title}, or retry this level.`;
+    } else {
+      resultKicker.textContent = "THE CARILLON SINGS";
+      resultTitle.textContent = "Journey complete";
+      resultCopy.textContent = `Both levels are complete. Final score: ${scoreDisplay.textContent}.`;
+    }
+    resultScreen.hidden = false;
+    (hasNextLevel ? nextLevelButton : retryButton).focus();
   }
 
   function roundedRectPath(x, y, width, height, radius) {
@@ -470,6 +497,7 @@
         statusMessage.textContent = "Both boxes are home. Let queued moves finish, then press Enter.";
       } else if (levelIndex < LEVELS.length - 1) {
         statusMessage.textContent = `Level ${levelIndex + 1} solved! Press Enter to continue.`;
+        showResult("level-complete");
       } else {
         refreshCountdown();
         if (remainingSeconds === 0) {
@@ -478,6 +506,7 @@
           stopTimer();
           stopHazardAnimation();
           statusMessage.textContent = `Both boxes reached their matching bells. Final score: ${scoreDisplay.textContent}.`;
+          showResult("game-complete");
         }
       }
     } else if (completedBoxes.length > 0) {
@@ -494,7 +523,13 @@
 
   function advanceLevel() {
     if (levelIndex >= LEVELS.length - 1 || !isPuzzleSolved() || slide || queuedMoves.length > 0) return;
+    refreshCountdown();
+    if (remainingSeconds === 0) {
+      handleTimeExpired();
+      return;
+    }
     levelIndex += 1;
+    resultScreen.hidden = true;
     boxes = createBoxes(levelIndex);
     selectedBoxIndex = 0;
     queuedMoves = [];
@@ -654,6 +689,7 @@
   function beginGame() {
     if (intervalId !== null) return;
     startScreen.hidden = true;
+    resultScreen.hidden = true;
     remainingSeconds = TIME_LIMIT_SECONDS;
     moveCount = 0;
     renderTimer(remainingSeconds);
@@ -686,12 +722,13 @@
     renderTimer(remainingSeconds);
     renderScore();
     statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
+    resultScreen.hidden = true;
     startScreen.hidden = false;
     playButton.focus();
   }
 
   function selectBoxAtPointer(event) {
-    if (intervalId === null) return;
+    if (intervalId === null || !resultScreen.hidden) return;
     const bounds = canvas.getBoundingClientRect();
     const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
     const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
@@ -710,15 +747,12 @@
   function handleMovement(event) {
     if (intervalId === null) return;
     if (event.key === "Enter") {
-      if (event.repeat || !isPuzzleSolved()) return;
+      if (event.repeat || !isPuzzleSolved() || levelIndex >= LEVELS.length - 1 || slide || queuedMoves.length > 0) return;
       event.preventDefault();
-      if (levelIndex < LEVELS.length - 1) {
-        advanceLevel();
-      } else {
-        statusMessage.textContent = "Both boxes are home. The carillon sings!";
-      }
+      advanceLevel();
       return;
     }
+    if (!resultScreen.hidden) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     const direction = directions[key];
     if (!direction) return;
@@ -729,12 +763,17 @@
 
   directionButtons.forEach(button => {
     button.addEventListener("click", () => {
-      if (intervalId === null) return;
+      if (intervalId === null || !resultScreen.hidden) return;
       const direction = directions[button.dataset.direction];
       slideBox(direction.column, direction.row, direction.arrow, direction.direction);
     });
   });
 
+  retryButton.addEventListener("click", () => {
+    returnToStart();
+    beginGame();
+  });
+  nextLevelButton.addEventListener("click", advanceLevel);
   renderPendingMoves();
   amberDelay.textContent = `${BOX_TYPES[0].delay} ms`;
   tealDelay.textContent = `${BOX_TYPES[1].delay} ms`;
