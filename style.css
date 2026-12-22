@@ -52,6 +52,158 @@
   white-space: nowrap;
 }
 
+.game-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timer-chip,
+.level-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgba(232, 199, 125, .3);
+  border-radius: 4px;
+  color: #e8c77d;
+  background: rgba(15, 28, 35, .72);
+  font: 10px "Consolas", monospace;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.timer-chip > span {
+  color: #aec3b9;
+  font-size: 9px;
+}
+
+.timer-chip time {
+  min-width: 38px;
+  color: #f0eadc;
+  font-variant-numeric: tabular-nums;
+}
+
+.level-chip span {
+  color: #82909c;
+}
+
+.start-screen {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 28px;
+  background: linear-gradient(180deg, rgba(8, 20, 30, .38), rgba(8, 20, 30, .72));
+  backdrop-filter: blur(2px);
+}
+
+.start-screen[hidden] {
+  display: none;
+}
+
+.start-card {
+  width: min(440px, 100%);
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid rgba(229, 208, 155, .42);
+  border-radius: 8px;
+  color: #f0eadc;
+  text-align: center;
+  background: linear-gradient(145deg, rgba(19, 39, 48, .96), rgba(24, 39, 48, .93));
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .35), inset 0 0 34px rgba(157, 199, 167, .05);
+}
+
+.start-emblem {
+  display: block;
+  margin-bottom: 8px;
+  color: #e8c77d;
+  font-size: 22px;
+  text-shadow: 0 0 18px rgba(232, 199, 125, .75);
+}
+
+.start-kicker,
+.start-footnote {
+  margin: 0;
+  color: #a9c2b9;
+  font: 9px "Consolas", monospace;
+  letter-spacing: .2em;
+}
+
+.start-card h2 {
+  margin: 10px 0 12px;
+  color: #f2e7cb;
+  font: 600 clamp(32px, 6vw, 48px)/1.04 Georgia, serif;
+  text-shadow: 0 2px 18px rgba(213, 192, 139, .2);
+}
+
+.start-copy {
+  max-width: 330px;
+  margin: 0 auto 17px;
+  color: #c4d2c9;
+  font: 13px/1.6 "Segoe UI", sans-serif;
+}
+
+.start-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 21px;
+  color: #a9b9b8;
+  font: 10px/1.7 "Segoe UI", sans-serif;
+}
+
+.start-controls kbd {
+  padding: 3px 5px;
+  border: 1px solid rgba(202, 217, 215, .28);
+  border-radius: 3px;
+  color: #e1dfd0;
+  background: rgba(5, 13, 23, .36);
+  font: 9px "Consolas", monospace;
+}
+
+.start-controls > span {
+  color: #e8c77d;
+}
+
+.play-button {
+  min-width: 152px;
+  padding: 12px 21px;
+  border: 1px solid #ecd18e;
+  border-radius: 4px;
+  color: #263a38;
+  background: linear-gradient(135deg, #f1d996, #d6b66e);
+  box-shadow: 0 4px 20px rgba(232, 199, 125, .22);
+  cursor: pointer;
+  font: 600 13px "Segoe UI", sans-serif;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.play-button span {
+  margin-left: 8px;
+}
+
+.play-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 7px 25px rgba(232, 199, 125, .33);
+}
+
+.play-button:focus-visible {
+  outline: 2px solid #fff0bf;
+  outline-offset: 4px;
+}
+
+.start-footnote {
+  margin-top: 16px;
+  color: #819d99;
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+
 .caption-location {
   margin-left: auto;
   color: #c3d5c6;
@@ -97,5 +249,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mist,
-  .rain { animation: none; }
+  .rain,
+  .play-button { animation: none; transition: none; }
+}
+
+@media (max-width: 560px) {
+  .game-meta { gap: 5px; }
+  .timer-chip,
+  .level-chip { gap: 5px; padding: 6px 7px; font-size: 8px; }
+  .timer-chip > span { font-size: 7px; }
+  .start-screen { padding: 14px; }
+  .start-card { padding: 18px 15px; }
+  .start-controls { margin-bottom: 14px; }
 }

@@ -26,7 +26,13 @@
               <p class="eyebrow">THE RAIN REMEMBERS</p>
               <h1 id="level-title">The Drowned Courtyard</h1>
             </div>
-            <div class="level-chip" id="level-indicator">LEVEL 01 <span>/ 02</span></div>
+            <div class="game-meta">
+              <div class="timer-chip" aria-label="Elapsed game time">
+                <span>TIME</span>
+                <time id="game-timer" datetime="PT0S">00:00</time>
+              </div>
+              <div class="level-chip" id="level-indicator">LEVEL 01 <span>/ 02</span></div>
+            </div>
           </div>
 
           <div class="canvas-frame">
@@ -212,6 +218,17 @@
               <span><i class="legend-dot spirit-dot"></i> Storm spirit</span>
               <span class="caption-location" id="location-label">THE SUNKEN GARDEN</span>
             </div>
+            <section class="start-screen" id="start-screen" aria-labelledby="start-title">
+              <div class="start-card">
+                <span class="start-emblem" aria-hidden="true">✦</span>
+                <p class="start-kicker">A MONSOON FANTASY</p>
+                <h2 id="start-title">Monsoon<br>Carillon</h2>
+                <p class="start-copy">Wander through rain-washed terraces, gather three rain sigils, and awaken the ancient bells.</p>
+                <p class="start-controls"><kbd>W A S D</kbd> or <kbd>↑ ↓ ← →</kbd> to move <span>·</span> <kbd>SPACE</kbd> for a rain pulse</p>
+                <button class="play-button" id="play-button" type="button">Play <span aria-hidden="true">→</span></button>
+                <p class="start-footnote">Two forgotten places await</p>
+              </div>
+            </section>
           </div>
 
           <div class="game-footer">
