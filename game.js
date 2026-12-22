@@ -4,6 +4,7 @@
   const startScreen = document.getElementById("start-screen");
   const playButton = document.getElementById("play-button");
   const pauseButton = document.getElementById("pause-button");
+  const muteButton = document.getElementById("mute-button");
   const resultScreen = document.getElementById("result-screen");
   const resultKicker = document.getElementById("result-kicker");
   const resultTitle = document.getElementById("result-title");
@@ -137,6 +138,9 @@
   let hazardPausedAt = null;
   let hazardPausedDuration = 0;
   let queuedMoves = [];
+  let audioContext = null;
+  let masterGain = null;
+  let muted = false;
 
   function createBoxes(index) {
     return BOX_TYPES.map(type => {
@@ -172,6 +176,85 @@
     scoreDisplay.textContent = calculateScore().toLocaleString("en-US");
   }
 
+  function ensureAudioContext() {
+    if (!window.AudioContext) return null;
+    if (audioContext === null) {
+      try {
+        audioContext = new window.AudioContext();
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0.22;
+        masterGain.connect(audioContext.destination);
+      } catch (error) {
+        console.error("Unable to initialize game audio.", error);
+        audioContext = null;
+        masterGain = null;
+        return null;
+      }
+    }
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(error => {
+        console.error("Unable to resume game audio.", error);
+      });
+    }
+    return audioContext;
+  }
+
+  function playTone(frequency, duration, peak, offset = 0, type = "sine") {
+    if (muted) return;
+    const audio = ensureAudioContext();
+    if (!audio || !masterGain) return;
+
+    const start = audio.currentTime + offset;
+    const oscillator = audio.createOscillator();
+    const envelope = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    envelope.gain.setValueAtTime(0.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(peak, start + 0.015);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(envelope);
+    envelope.connect(masterGain);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.02);
+  }
+
+  function playMoveSound() {
+    playTone(420, 0.11, 0.42, 0, "triangle");
+  }
+
+  function playWinSound() {
+    [523, 659, 784, 1047].forEach((frequency, index) => {
+      playTone(frequency, 0.3, 0.34, index * 0.12);
+    });
+  }
+
+  function playLoseSound() {
+    [392, 330, 262].forEach((frequency, index) => {
+      playTone(frequency, 0.24, 0.36, index * 0.18, "triangle");
+    });
+  }
+
+  function updateMuteButton() {
+    muteButton.textContent = muted ? "Unmute" : "Mute";
+    muteButton.setAttribute("aria-label", muted ? "Unmute sounds" : "Mute sounds");
+    muteButton.setAttribute("aria-pressed", String(muted));
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    updateMuteButton();
+    if (muted) {
+      if (masterGain && audioContext) {
+        masterGain.gain.setTargetAtTime(0, audioContext.currentTime, 0.015);
+      }
+    } else {
+      const audio = ensureAudioContext();
+      if (audio && masterGain) {
+        masterGain.gain.setTargetAtTime(0.22, audio.currentTime, 0.015);
+      }
+    }
+  }
+
   function refreshCountdown() {
     const elapsed = elapsedMilliseconds + (startedAt === null ? 0 : Date.now() - startedAt);
     remainingSeconds = Math.max(0, TIME_LIMIT_SECONDS - Math.floor(elapsed / 1000));
@@ -197,6 +280,11 @@
   }
 
   function showResult(result) {
+    if (result === "lose") {
+      playLoseSound();
+    } else {
+      playWinSound();
+    }
     const hasNextLevel = result === "level-complete" && levelIndex < LEVELS.length - 1;
     nextLevelButton.hidden = !hasNextLevel;
     if (result === "lose") {
@@ -465,6 +553,7 @@
     }
     slideAnimator = animate;
     slideFrame = window.requestAnimationFrame(animate);
+    playMoveSound();
   }
 
   function slideBox(columnDelta, rowDelta, arrow, direction) {
@@ -769,6 +858,7 @@
 
   function beginGame() {
     if (intervalId !== null) return;
+    if (!muted) ensureAudioContext();
     startScreen.hidden = true;
     resultScreen.hidden = true;
     elapsedMilliseconds = 0;
@@ -858,6 +948,7 @@
   });
 
   pauseButton.addEventListener("click", togglePause);
+  muteButton.addEventListener("click", toggleMute);
   retryButton.addEventListener("click", () => {
     returnToStart();
     beginGame();
