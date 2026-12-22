@@ -5,6 +5,11 @@
   const playButton = document.getElementById("play-button");
   const restartButton = document.getElementById("restart-button");
   const timer = document.getElementById("game-timer");
+  const levelTitle = document.getElementById("level-title");
+  const levelIndicator = document.getElementById("level-indicator");
+  const locationLabel = document.getElementById("location-label");
+  const tutorialTitle = document.getElementById("tutorial-title");
+  const tutorialSteps = document.getElementById("tutorial-steps");
   const amberDelay = document.getElementById("amber-delay");
   const tealDelay = document.getElementById("teal-delay");
   const canvas = document.getElementById("game-canvas");
@@ -20,17 +25,11 @@
   const GRID_WIDTH = COLUMNS * TILE_SIZE + (COLUMNS - 1) * TILE_GAP;
   const GRID_X = (canvas.width - GRID_WIDTH) / 2;
   const GRID_Y = 154;
-  const WALLS = new Set([
-    "3,0", "3,1", "3,2", "3,3", "3,4",
-    "1,2", "5,2"
-  ]);
   const BOX_TYPES = [
     {
       id: "amber",
       name: "Amber",
       delay: 220,
-      start: { column: 1, row: 4 },
-      goal: { column: 1, row: 0 },
       crateStart: "#bd8b55",
       crateEnd: "#765039",
       crateEdge: "#e0bd7d",
@@ -47,8 +46,6 @@
       id: "teal",
       name: "Teal",
       delay: 440,
-      start: { column: 5, row: 4 },
-      goal: { column: 5, row: 0 },
       crateStart: "#6f9e91",
       crateEnd: "#375e5a",
       crateEdge: "#b6e0c8",
@@ -60,6 +57,38 @@
       goalActiveEdge: "#e0f4dc",
       goalFill: "#9fd2ba",
       goalHighlight: "#e0f4dc"
+    }
+  ];
+  const LEVELS = [
+    {
+      title: "The Drowned Courtyard",
+      location: "THE SUNKEN GARDEN",
+      gridTitle: "T E R R A C E   G R I D",
+      walls: new Set(["3,0", "3,1", "3,2", "3,3", "3,4", "1,2", "5,2"]),
+      boxes: {
+        amber: { start: { column: 1, row: 4 }, goal: { column: 1, row: 0 } },
+        teal: { start: { column: 5, row: 4 }, goal: { column: 5, row: 0 } }
+      },
+      tutorial: [
+        "Click or tap a box to select it; each color moves at its own pace.",
+        "Route each box around its stone wall using the controls or queued arrows.",
+        "Reach the matching bell on the same side of the divider."
+      ]
+    },
+    {
+      title: "The Bell-Tower of Mists",
+      location: "THE VEILED BELL-TOWER",
+      gridTitle: "T H E   B E L L - T O W E R",
+      walls: new Set(["3,0", "3,1", "3,2", "3,3", "3,4", "1,1", "2,2", "5,1", "4,2"]),
+      boxes: {
+        amber: { start: { column: 1, row: 0 }, goal: { column: 1, row: 4 } },
+        teal: { start: { column: 5, row: 0 }, goal: { column: 5, row: 4 } }
+      },
+      tutorial: [
+        "Select each box; amber slides in 220 ms and teal in 440 ms.",
+        "The inner stones block the direct route. Follow the outer lanes.",
+        "Bring both boxes to their matching bells, then press Enter."
+      ]
     }
   ];
   const MAX_QUEUED_MOVES = 8;
@@ -75,14 +104,36 @@
   };
   let startedAt = null;
   let intervalId = null;
-  let boxes = createBoxes();
+  let levelIndex = 0;
+  let boxes = createBoxes(levelIndex);
   let selectedBoxIndex = 0;
   let slide = null;
   let slideFrame = null;
   let queuedMoves = [];
 
-  function createBoxes() {
-    return BOX_TYPES.map(type => ({ ...type, column: type.start.column, row: type.start.row }));
+  function createBoxes(index) {
+    return BOX_TYPES.map(type => {
+      const layout = LEVELS[index].boxes[type.id];
+      return {
+        ...type,
+        goal: layout.goal,
+        column: layout.start.column,
+        row: layout.start.row
+      };
+    });
+  }
+
+  function updateLevelDetails() {
+    const level = LEVELS[levelIndex];
+    levelTitle.textContent = level.title;
+    levelIndicator.innerHTML = `LEVEL 0${levelIndex + 1} <span>/ 02</span>`;
+    locationLabel.textContent = level.location;
+    tutorialTitle.textContent = `LEVEL ${levelIndex + 1} TUTORIAL`;
+    tutorialSteps.replaceChildren(...level.tutorial.map(text => {
+      const step = document.createElement("li");
+      step.textContent = text;
+      return step;
+    }));
   }
 
   function roundedRectPath(x, y, width, height, radius) {
@@ -96,7 +147,7 @@
   }
 
   function isWall(column, row) {
-    return WALLS.has(`${column},${row}`);
+    return LEVELS[levelIndex].walls.has(`${column},${row}`);
   }
 
   function drawPuzzleBoard(boxPositions) {
@@ -124,7 +175,7 @@
     context.fillStyle = "#d5dfc2";
     context.font = "10px Consolas, monospace";
     context.letterSpacing = "2px";
-    context.fillText("T E R R A C E   G R I D", canvas.width / 2, panelY + 12);
+    context.fillText(LEVELS[levelIndex].gridTitle, canvas.width / 2, panelY + 12);
 
     for (let row = 0; row < ROWS; row += 1) {
       for (let column = 0; column < COLUMNS; column += 1) {
@@ -150,12 +201,12 @@
       }
     }
 
-    BOX_TYPES.forEach((type, index) => {
-      const box = boxes[index];
-      const occupied = box.column === type.goal.column && box.row === type.goal.row;
+    boxes.forEach((box, index) => {
+      const type = BOX_TYPES[index];
+      const occupied = box.column === box.goal.column && box.row === box.goal.row;
       drawGoal(
-        x + type.goal.column * (TILE_SIZE + TILE_GAP),
-        y + type.goal.row * (TILE_SIZE + TILE_GAP),
+        x + box.goal.column * (TILE_SIZE + TILE_GAP),
+        y + box.goal.row * (TILE_SIZE + TILE_GAP),
         TILE_SIZE,
         type,
         occupied
@@ -300,13 +351,35 @@
   function updatePuzzleStatus() {
     const completedBoxes = boxes.filter(box => box.column === box.goal.column && box.row === box.goal.row);
     if (completedBoxes.length === boxes.length) {
-      statusMessage.textContent = "Both boxes reached their matching bells. Level 1 solved!";
+      if (levelIndex < LEVELS.length - 1) {
+        statusMessage.textContent = slide || queuedMoves.length > 0
+          ? "Both boxes are home. Let queued moves finish, then press Enter."
+          : `Level ${levelIndex + 1} solved! Press Enter to continue.`;
+      } else {
+        statusMessage.textContent = "Both boxes reached their matching bells. The carillon sings!";
+      }
     } else if (completedBoxes.length > 0) {
       const remainingBox = boxes.find(box => box.column !== box.goal.column || box.row !== box.goal.row);
       statusMessage.textContent = `${completedBoxes[0].name} box is home. Guide the ${remainingBox.name.toLowerCase()} box to its bell.`;
     } else {
       statusMessage.textContent = "Guide each box around the stone wall to its matching bell.";
     }
+  }
+
+  function isPuzzleSolved() {
+    return boxes.every(box => box.column === box.goal.column && box.row === box.goal.row);
+  }
+
+  function advanceLevel() {
+    if (levelIndex >= LEVELS.length - 1 || !isPuzzleSolved() || slide || queuedMoves.length > 0) return;
+    levelIndex += 1;
+    boxes = createBoxes(levelIndex);
+    selectedBoxIndex = 0;
+    queuedMoves = [];
+    renderPendingMoves();
+    updateLevelDetails();
+    renderBoard();
+    statusMessage.textContent = "Level 2: Guide each box through the outer lane to its matching bell.";
   }
 
   function drawGoal(x, y, tile, type, occupied) {
@@ -436,7 +509,7 @@
   function beginGame() {
     if (intervalId !== null) return;
     startScreen.hidden = true;
-    statusMessage.textContent = "Select a box, then guide it around the wall to its matching bell.";
+    statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     startedAt = Date.now();
     intervalId = window.setInterval(() => {
       renderTimer(Math.floor((Date.now() - startedAt) / 1000));
@@ -452,11 +525,12 @@
     slide = null;
     queuedMoves = [];
     renderPendingMoves();
-    boxes = createBoxes();
+    boxes = createBoxes(levelIndex);
     selectedBoxIndex = 0;
+    updateLevelDetails();
     renderBoard();
     renderTimer(0);
-    statusMessage.textContent = "Select a box, then guide it around the wall to its matching bell.";
+    statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     startScreen.hidden = false;
     playButton.focus();
   }
@@ -480,6 +554,16 @@
 
   function handleMovement(event) {
     if (intervalId === null) return;
+    if (event.key === "Enter") {
+      if (event.repeat || !isPuzzleSolved()) return;
+      event.preventDefault();
+      if (levelIndex < LEVELS.length - 1) {
+        advanceLevel();
+      } else {
+        statusMessage.textContent = "Both boxes are home. The carillon sings!";
+      }
+      return;
+    }
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     const direction = directions[key];
     if (!direction) return;
@@ -499,6 +583,7 @@
   renderPendingMoves();
   amberDelay.textContent = `${BOX_TYPES[0].delay} ms`;
   tealDelay.textContent = `${BOX_TYPES[1].delay} ms`;
+  updateLevelDetails();
   renderBoard();
   playButton.addEventListener("click", beginGame);
   restartButton.addEventListener("click", returnToStart);
