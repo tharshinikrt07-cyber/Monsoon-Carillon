@@ -5,12 +5,10 @@
 }
 
 html {
-  min-width: 280px;
   background: #101b2c;
 }
 
 body {
-  min-width: 280px;
   min-height: 100vh;
   margin: 0;
   color: #e8e5d7;

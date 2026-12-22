@@ -38,6 +38,7 @@
   const TIME_LIMIT_SECONDS = 120;
   const TIME_SCORE_WEIGHT = 100;
   const MOVE_SCORE_PENALTY = 10;
+  const HAZARD_STUN_DURATION = 1400;
   const BOX_TYPES = [
     {
       id: "amber",
@@ -137,6 +138,9 @@
   let hazardFrame = null;
   let hazardPausedAt = null;
   let hazardPausedDuration = 0;
+  let hazardStunnedDuration = 0;
+  let hazardStunStart = null;
+  let hazardStunEnd = null;
   let queuedMoves = [];
   let audioContext = null;
   let masterGain = null;
@@ -449,10 +453,13 @@
 
   function drawHazard(hazard) {
     const now = performance.now();
-    const pausedDuration = hazardPausedAt === null
+    const activeTime = getHazardActiveTime(now);
+    updateHazardStun(activeTime);
+    const currentStunDuration = hazardStunStart === null
       ? 0
-      : now - hazardPausedAt;
-    const hazardTime = now - hazardPausedDuration - pausedDuration;
+      : Math.min(activeTime - hazardStunStart, hazardStunEnd - hazardStunStart);
+    const hazardTime = activeTime - hazardStunnedDuration - currentStunDuration;
+    const stunned = hazardStunStart !== null;
     const phase = (hazardTime % hazard.period) / hazard.period;
     const progress = (1 - Math.cos(phase * Math.PI * 2)) / 2;
     const column = hazard.from.column + (hazard.to.column - hazard.from.column) * progress;
@@ -461,9 +468,9 @@
     const y = GRID_Y + row * (TILE_SIZE + TILE_GAP) + TILE_SIZE / 2;
     context.save();
     context.translate(x, y);
-    context.shadowColor = "#d3a5ed";
-    context.shadowBlur = 14;
-    context.fillStyle = "#b982d1";
+    context.shadowColor = stunned ? "#fff0bc" : "#d3a5ed";
+    context.shadowBlur = stunned ? 20 : 14;
+    context.fillStyle = stunned ? "#f0d48e" : "#b982d1";
     context.beginPath();
     context.arc(0, -2, 9, Math.PI, 0);
     context.quadraticCurveTo(11, 10, 6, 10);
@@ -479,6 +486,33 @@
     context.arc(3, -1, 1.2, 0, Math.PI * 2);
     context.fill();
     context.restore();
+  }
+
+  function getHazardActiveTime(now = performance.now()) {
+    const currentPauseDuration = hazardPausedAt === null ? 0 : now - hazardPausedAt;
+    return now - hazardPausedDuration - currentPauseDuration;
+  }
+
+  function updateHazardStun(activeTime) {
+    if (hazardStunStart !== null && activeTime >= hazardStunEnd) {
+      hazardStunnedDuration += hazardStunEnd - hazardStunStart;
+      hazardStunStart = null;
+      hazardStunEnd = null;
+    }
+  }
+
+  function triggerRainPulse() {
+    if (!LEVELS[levelIndex].hazard) {
+      statusMessage.textContent = "The rain pulse ripples across the courtyard; no storm wisp is nearby.";
+      return;
+    }
+
+    const activeTime = getHazardActiveTime();
+    updateHazardStun(activeTime);
+    if (hazardStunStart === null) hazardStunStart = activeTime;
+    hazardStunEnd = activeTime + HAZARD_STUN_DURATION;
+    statusMessage.textContent = "Rain pulse! The storm wisp is stunned briefly.";
+    renderBoard();
   }
 
   function getBoxPositions() {
@@ -899,6 +933,9 @@
     elapsedMilliseconds = 0;
     hazardPausedAt = null;
     hazardPausedDuration = 0;
+    hazardStunnedDuration = 0;
+    hazardStunStart = null;
+    hazardStunEnd = null;
     statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     resultScreen.hidden = true;
     startScreen.hidden = false;
@@ -931,6 +968,11 @@
       return;
     }
     if (!resultScreen.hidden) return;
+    if (event.code === "Space") {
+      event.preventDefault();
+      if (!event.repeat) triggerRainPulse();
+      return;
+    }
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     const direction = directions[key];
     if (!direction) return;
