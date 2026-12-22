@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2c">
+    <meta name="description" content="A small fantasy action-puzzle adventure beneath the monsoon.">
+    <title>Monsoon Carillon — The Rain Remembers</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <a class="wordmark" href="#" aria-label="Monsoon Carillon home">
+          <span class="wordmark-mark" aria-hidden="true">✦</span>
+          <span>MONSOON <b>CARILLON</b></span>
+        </a>
+        <p class="chapter-label">A little adventure in the rain</p>
+      </header>
+
+      <section class="game-layout" aria-label="Game">
+        <div class="game-column">
+          <div class="game-topline">
+            <div>
+              <p class="eyebrow">THE RAIN REMEMBERS</p>
+              <h1 id="level-title">The Drowned Courtyard</h1>
+            </div>
+            <div class="level-chip" id="level-indicator">LEVEL 01 <span>/ 02</span></div>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="game-canvas" width="960" height="540" aria-label="Monsoon Carillon game area">
+              Your browser does not support HTML Canvas.
+            </canvas>
+            <div class="canvas-caption" aria-hidden="true">
+              <span><i class="legend-dot sigil-dot"></i> Rain sigil</span>
+              <span><i class="legend-dot spirit-dot"></i> Storm spirit</span>
+              <span class="caption-location" id="location-label">THE SUNKEN GARDEN</span>
+            </div>
+          </div>
+
+          <div class="game-footer">
+            <p id="status-message" role="status" aria-live="polite">Find the three rain sigils and awaken the carillon.</p>
+            <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
+              <span aria-hidden="true">↻</span> Restart
+            </button>
+          </div>
+        </div>
+
+        <aside class="guide-panel" aria-label="Adventure guide">
+          <div class="panel-heading">
+            <span class="panel-icon" aria-hidden="true">☾</span>
+            <div>
+              <p class="eyebrow">YOUR JOURNEY</p>
+              <h2>Through the veil</h2>
+            </div>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-heading">
+              <span>Rain sigils</span>
+              <span class="progress-count" id="sigil-count">0 / 3</span>
+            </div>
+            <div class="sigil-track" id="sigil-track" aria-label="Rain sigils collected: 0 of 3">
+              <span class="sigil-slot">✧</span>
+              <span class="sigil-slot">✧</span>
+              <span class="sigil-slot">✧</span>
+            </div>
+            <p class="small-copy">The carillon stirs when all three are gathered.</p>
+          </div>
+
+          <div class="vitality-card">
+            <div class="progress-heading">
+              <span>Heartlight</span>
+              <span class="heart-row" id="heart-row" aria-label="Three heartlights remaining">♥ ♥ ♥</span>
+            </div>
+            <p class="small-copy">A spirit's touch dims one heartlight.</p>
+          </div>
+
+          <div class="controls">
+            <p class="eyebrow">HOW TO WANDER</p>
+            <div class="control-row">
+              <div class="key-cluster" aria-hidden="true">
+                <kbd>W</kbd>
+                <span><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+              </div>
+              <span>Move through the ruins</span>
+            </div>
+            <div class="control-row">
+              <kbd class="wide-key">SPACE</kbd>
+              <span>Rain pulse — stun spirits</span>
+            </div>
+            <div class="control-row">
+              <kbd class="wide-key">ENTER</kbd>
+              <span>Continue after a chime</span>
+            </div>
+          </div>
+
+          <div class="chapter-note">
+            <span aria-hidden="true">❧</span>
+            <p>Two forgotten places.<br>One song waiting to be heard.</p>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="page-footer">
+        <span>Listen closely. The rain has a rhythm.</span>
+        <span class="footer-stars" aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</span>
+      </footer>
+    </main>
+  </body>
+</html>
