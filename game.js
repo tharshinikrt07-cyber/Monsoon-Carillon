@@ -3,6 +3,7 @@
 
   const startScreen = document.getElementById("start-screen");
   const playButton = document.getElementById("play-button");
+  const pauseButton = document.getElementById("pause-button");
   const resultScreen = document.getElementById("result-screen");
   const resultKicker = document.getElementById("result-kicker");
   const resultTitle = document.getElementById("result-title");
@@ -121,6 +122,9 @@
   };
   let startedAt = null;
   let intervalId = null;
+  let elapsedMilliseconds = 0;
+  let paused = false;
+  let statusBeforePause = "";
   let remainingSeconds = TIME_LIMIT_SECONDS;
   let moveCount = 0;
   let levelIndex = 0;
@@ -128,7 +132,10 @@
   let selectedBoxIndex = 0;
   let slide = null;
   let slideFrame = null;
+  let slideAnimator = null;
   let hazardFrame = null;
+  let hazardPausedAt = null;
+  let hazardPausedDuration = 0;
   let queuedMoves = [];
 
   function createBoxes(index) {
@@ -166,12 +173,8 @@
   }
 
   function refreshCountdown() {
-    if (startedAt !== null) {
-      remainingSeconds = Math.max(
-        0,
-        TIME_LIMIT_SECONDS - Math.floor((Date.now() - startedAt) / 1000)
-      );
-    }
+    const elapsed = elapsedMilliseconds + (startedAt === null ? 0 : Date.now() - startedAt);
+    remainingSeconds = Math.max(0, TIME_LIMIT_SECONDS - Math.floor(elapsed / 1000));
     renderTimer(remainingSeconds);
     renderScore();
   }
@@ -185,6 +188,7 @@
       slideFrame = null;
     }
     slide = null;
+    slideAnimator = null;
     queuedMoves = [];
     renderPendingMoves();
     renderBoard();
@@ -356,7 +360,12 @@
   }
 
   function drawHazard(hazard) {
-    const phase = (performance.now() % hazard.period) / hazard.period;
+    const now = performance.now();
+    const pausedDuration = hazardPausedAt === null
+      ? 0
+      : now - hazardPausedAt;
+    const hazardTime = now - hazardPausedDuration - pausedDuration;
+    const phase = (hazardTime % hazard.period) / hazard.period;
     const progress = (1 - Math.cos(phase * Math.PI * 2)) / 2;
     const column = hazard.from.column + (hazard.to.column - hazard.from.column) * progress;
     const row = hazard.from.row + (hazard.to.row - hazard.from.row) * progress;
@@ -388,7 +397,8 @@
     const positions = boxes.map(item => ({ column: item.column, row: item.row }));
     if (!slide) return positions;
 
-    const progress = Math.min((performance.now() - slide.start) / slide.duration, 1);
+    const elapsed = slide.elapsed + (slide.start === null ? 0 : performance.now() - slide.start);
+    const progress = Math.min(elapsed / slide.duration, 1);
     const eased = progress * progress * (3 - 2 * progress);
     positions[slide.boxIndex] = {
       column: slide.from.column + (slide.to.column - slide.from.column) * eased,
@@ -420,12 +430,14 @@
       from: { column: movingBox.column, row: movingBox.row },
       to: target,
       start: performance.now(),
+      elapsed: 0,
       duration: movingBox.delay
     };
     const activeSlide = slide;
     function animate(timestamp) {
       if (slide !== activeSlide) return;
-      const progress = Math.min((timestamp - activeSlide.start) / activeSlide.duration, 1);
+      const elapsed = activeSlide.elapsed + timestamp - activeSlide.start;
+      const progress = Math.min(elapsed / activeSlide.duration, 1);
       const eased = progress * progress * (3 - 2 * progress);
       const positions = getBoxPositions();
       positions[activeSlide.boxIndex] = {
@@ -441,6 +453,7 @@
         movingBox.row = activeSlide.to.row;
         slide = null;
         slideFrame = null;
+        slideAnimator = null;
         renderBoard();
         updatePuzzleStatus();
         if (queuedMoves.length > 0) {
@@ -450,11 +463,12 @@
         }
       }
     }
+    slideAnimator = animate;
     slideFrame = window.requestAnimationFrame(animate);
   }
 
   function slideBox(columnDelta, rowDelta, arrow, direction) {
-    if (intervalId === null) return;
+    if (intervalId === null || paused) return;
     refreshCountdown();
     if (remainingSeconds === 0) {
       handleTimeExpired();
@@ -522,7 +536,7 @@
   }
 
   function advanceLevel() {
-    if (levelIndex >= LEVELS.length - 1 || !isPuzzleSolved() || slide || queuedMoves.length > 0) return;
+    if (paused || levelIndex >= LEVELS.length - 1 || !isPuzzleSolved() || slide || queuedMoves.length > 0) return;
     refreshCountdown();
     if (remainingSeconds === 0) {
       handleTimeExpired();
@@ -541,7 +555,7 @@
   }
 
   function animateHazard() {
-    if (intervalId === null || !LEVELS[levelIndex].hazard) {
+    if (intervalId === null || paused || !LEVELS[levelIndex].hazard) {
       hazardFrame = null;
       return;
     }
@@ -550,7 +564,7 @@
   }
 
   function startHazardAnimation() {
-    if (hazardFrame === null && LEVELS[levelIndex].hazard) {
+    if (hazardFrame === null && !paused && intervalId !== null && LEVELS[levelIndex].hazard) {
       hazardFrame = window.requestAnimationFrame(animateHazard);
     }
   }
@@ -684,22 +698,92 @@
       intervalId = null;
     }
     startedAt = null;
+    paused = false;
+    pauseButton.hidden = true;
+    pauseButton.textContent = "Pause";
+    pauseButton.setAttribute("aria-label", "Pause game");
+    pauseButton.setAttribute("aria-pressed", "false");
+    nextLevelButton.disabled = false;
+  }
+
+  function startTimerInterval() {
+    intervalId = window.setInterval(() => {
+      refreshCountdown();
+      if (remainingSeconds === 0) handleTimeExpired();
+    }, 250);
+  }
+
+  function togglePause() {
+    if (intervalId === null) return;
+
+    if (!paused) {
+      refreshCountdown();
+      if (remainingSeconds === 0) {
+        handleTimeExpired();
+        return;
+      }
+      statusBeforePause = statusMessage.textContent;
+      elapsedMilliseconds += Date.now() - startedAt;
+      startedAt = null;
+      window.clearInterval(intervalId);
+      paused = true;
+      if (slide && slide.start !== null) {
+        const now = performance.now();
+        slide.elapsed += now - slide.start;
+        slide.start = null;
+      }
+      if (slideFrame !== null) {
+        window.cancelAnimationFrame(slideFrame);
+        slideFrame = null;
+      }
+      hazardPausedAt = performance.now();
+      stopHazardAnimation();
+      nextLevelButton.disabled = true;
+      pauseButton.textContent = "Resume";
+      pauseButton.setAttribute("aria-label", "Resume game");
+      pauseButton.setAttribute("aria-pressed", "true");
+      statusMessage.textContent = "Paused. Resume when you are ready.";
+      renderBoard();
+      return;
+    }
+
+    const now = performance.now();
+    if (hazardPausedAt !== null) {
+      hazardPausedDuration += now - hazardPausedAt;
+      hazardPausedAt = null;
+    }
+    paused = false;
+    startedAt = Date.now();
+    startTimerInterval();
+    if (slide && slideAnimator) {
+      slide.start = performance.now();
+      slideFrame = window.requestAnimationFrame(slideAnimator);
+    }
+    nextLevelButton.disabled = false;
+    pauseButton.textContent = "Pause";
+    pauseButton.setAttribute("aria-label", "Pause game");
+    pauseButton.setAttribute("aria-pressed", "false");
+    statusMessage.textContent = statusBeforePause;
+    startHazardAnimation();
   }
 
   function beginGame() {
     if (intervalId !== null) return;
     startScreen.hidden = true;
     resultScreen.hidden = true;
+    elapsedMilliseconds = 0;
+    paused = false;
     remainingSeconds = TIME_LIMIT_SECONDS;
     moveCount = 0;
     renderTimer(remainingSeconds);
     renderScore();
     statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     startedAt = Date.now();
-    intervalId = window.setInterval(() => {
-      refreshCountdown();
-      if (remainingSeconds === 0) handleTimeExpired();
-    }, 250);
+    pauseButton.hidden = false;
+    pauseButton.textContent = "Pause";
+    pauseButton.setAttribute("aria-label", "Pause game");
+    pauseButton.setAttribute("aria-pressed", "false");
+    startTimerInterval();
     startHazardAnimation();
   }
 
@@ -711,6 +795,7 @@
       slideFrame = null;
     }
     slide = null;
+    slideAnimator = null;
     queuedMoves = [];
     renderPendingMoves();
     boxes = createBoxes(levelIndex);
@@ -721,6 +806,9 @@
     moveCount = 0;
     renderTimer(remainingSeconds);
     renderScore();
+    elapsedMilliseconds = 0;
+    hazardPausedAt = null;
+    hazardPausedDuration = 0;
     statusMessage.textContent = `Select a box, then guide it around the walls in ${LEVELS[levelIndex].title}.`;
     resultScreen.hidden = true;
     startScreen.hidden = false;
@@ -728,7 +816,7 @@
   }
 
   function selectBoxAtPointer(event) {
-    if (intervalId === null || !resultScreen.hidden) return;
+    if (intervalId === null || paused || !resultScreen.hidden) return;
     const bounds = canvas.getBoundingClientRect();
     const x = (event.clientX - bounds.left) * canvas.width / bounds.width;
     const y = (event.clientY - bounds.top) * canvas.height / bounds.height;
@@ -745,7 +833,7 @@
   }
 
   function handleMovement(event) {
-    if (intervalId === null) return;
+    if (intervalId === null || paused) return;
     if (event.key === "Enter") {
       if (event.repeat || !isPuzzleSolved() || levelIndex >= LEVELS.length - 1 || slide || queuedMoves.length > 0) return;
       event.preventDefault();
@@ -763,12 +851,13 @@
 
   directionButtons.forEach(button => {
     button.addEventListener("click", () => {
-      if (intervalId === null || !resultScreen.hidden) return;
+      if (intervalId === null || paused || !resultScreen.hidden) return;
       const direction = directions[button.dataset.direction];
       slideBox(direction.column, direction.row, direction.arrow, direction.direction);
     });
   });
 
+  pauseButton.addEventListener("click", togglePause);
   retryButton.addEventListener("click", () => {
     returnToStart();
     beginGame();

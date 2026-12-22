@@ -96,6 +96,32 @@
   color: #82909c;
 }
 
+.pause-button {
+  padding: 8px 11px;
+  border: 1px solid rgba(195, 220, 193, .38);
+  border-radius: 4px;
+  color: #e4e6d9;
+  background: rgba(15, 28, 35, .72);
+  cursor: pointer;
+  font: 10px "Consolas", monospace;
+  letter-spacing: .08em;
+  transition: background .16s ease, border-color .16s ease;
+}
+
+.pause-button:hover {
+  border-color: rgba(232, 199, 125, .72);
+  background: rgba(34, 57, 55, .9);
+}
+
+.pause-button:focus-visible {
+  outline: 2px solid #fff0bf;
+  outline-offset: 3px;
+}
+
+.pause-button[hidden] {
+  display: none;
+}
+
 .start-screen {
   position: absolute;
   z-index: 3;
@@ -489,7 +515,8 @@
 @media (max-width: 560px) {
   .game-meta { gap: 5px; }
   .timer-chip,
-  .level-chip { gap: 5px; padding: 6px 7px; font-size: 8px; }
+  .level-chip,
+  .pause-button { gap: 5px; padding: 6px 7px; font-size: 8px; }
   .timer-chip > span { font-size: 7px; }
   .game-meta { gap: 4px; }
   .canvas-caption { gap: 8px; padding: 0 7px; font-size: 7px; }
